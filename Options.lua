@@ -14,7 +14,7 @@ function ns.optionsInit()
 	local wideWidth = panelWidth - 40
 	shOptions:SetWidth(wideWidth)
 	shOptions:Hide();
-	shOptions.name = "|cff00ff00Skill Helper|r"
+	shOptions.name = "Skill Helper"
 	local shOptionsBG = { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, edgeSize = 16 }
 
 	-- Special thanks to Ro for inspiration for the overall structure of this options panel (and the title/version/description code)
