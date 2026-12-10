@@ -37,7 +37,8 @@ ns.defaults = {
 		["shFish"] = true,
 		["shCook"] = true,
 		["shRev"] = false,
-		["shNewLayout"] = true,
+		-- The window's layout. "legacy" is the only one for now.
+		["layout"] = "legacy",
 	},
 	-- Pinned tiers, keyed by profession ID (the skillLine of
 	-- GetProfessionInfo), each the skill line ID of the tier its bar
@@ -82,8 +83,6 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		ns.toggle()
 	elseif msg == "lock" then
 		ns.locker()
-	elseif msg == "layout" then
-		ns.layoutToggle()
 	elseif msg == "options" then
 		ns.option()
 	elseif msg == "info" then
@@ -96,7 +95,6 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 		ns.print("Type /shelper followed by:")
 		print("  |cffffd100toggle|r: show or hide the window")
 		print("  |cffffd100lock|r: lock or unlock the window's position")
-		print("  |cffffd100layout|r: switch between the new and old layouts")
 		print("  |cffffd100options|r: open the options page")
 		print("  |cffffd100info|r: show the version and authors")
 	end
@@ -143,27 +141,16 @@ function ns.revToggle()
 	end
 end
 
-function ns.layoutToggle()
-	if shSettings.options.shNewLayout == true then
-		shSettings.options.shNewLayout = false
-		ns.print("Old layout set. Reload your UI to apply it.")
-	else
-		shSettings.options.shNewLayout = true
-		ns.print("New layout set. Reload your UI to apply it.")
-	end
-end
-
 function ns.locker()
 	-- Remember shLock is backwards. true for unlocked and false for locked
-	-- The lock button exists only in the new layout, so check for it.
 	if shSettings.options.shLock == true then
 		shSettings.options.shLock = false
-		if ns.lockButton then ns.lockButton:SetChecked(false) end
+		ns.lockButton:SetChecked(false)
 		ns.frame:EnableMouse(false)
 		ns.print("Window |cffff0000locked|r!")
 	elseif shSettings.options.shLock == false then
 		shSettings.options.shLock = true
-		if ns.lockButton then ns.lockButton:SetChecked(true) end
+		ns.lockButton:SetChecked(true)
 		ns.frame:EnableMouse(true)
 		ns.print("Window |cff00ff00unlocked|r!")
 	end

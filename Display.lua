@@ -12,11 +12,7 @@ function ns.mainFrame()
 	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
 	ns.frame:SetFrameStrata("BACKGROUND")
 	ns.frame:SetBackdrop(ns.frameBG)
-	if shSettings.options.shNewLayout == true then
-		ns.frame:SetSize(208, 36)
-	else
-		ns.frame:SetSize(170, 28)
-	end
+	ns.frame:SetSize(208, 36)
 
 	--Mouse Enabling, Movement constraints, and Movment functions
 	ns.frame:SetMovable(true)
@@ -30,8 +26,8 @@ function ns.mainFrame()
 	ns.frame:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 	ns.frame:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-	-- ns.frame New layout UI
-	if shSettings.options.shNewLayout == true then
+	-- Title bar
+	do
 		-- Title
 		ns.frame.title = ns.frame:CreateFontString(nil, "BACKGROUND")
 		ns.frame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
@@ -123,11 +119,7 @@ function ns.mainFrame()
 	-- ns.barFrame
 	ns.barFrame = CreateFrame("Frame", nil, ns.frame)
 	ns.barFrame:SetSize(200, 26)
-	if shSettings.options.shNewLayout == true then
-		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
-	else
-		ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 3, -3)
-	end
+	ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
 	
 	-- Display Main frame
 	ns.frame:Show()
@@ -137,14 +129,10 @@ function ns.initialize()
 
 	if shSettings.options.shLock == true then
 		ns.frame:EnableMouse(true)
-		if shSettings.options.shNewLayout == true then
-			ns.lockButton:SetChecked(true)
-		end
+		ns.lockButton:SetChecked(true)
 	else
 		ns.frame:EnableMouse(false)
-		if shSettings.options.shNewLayout == true then
-			ns.lockButton:SetChecked(false)
-		end
+		ns.lockButton:SetChecked(false)
 	end
 			
 	if shSettings.options.shHidden == false then
@@ -194,12 +182,6 @@ function ns.initialize()
 		ns.optionChecks.shRevOpt:SetChecked(false)
 	else
 		ns.optionChecks.shRevOpt:SetChecked(true)
-	end
-
-	if shSettings.options.shNewLayout == true then
-		ns.optionChecks.shLayoutOpt:SetChecked(true)
-	else
-		ns.optionChecks.shLayoutOpt:SetChecked(false)
 	end
 
 	ns.updateData()

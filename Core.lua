@@ -23,6 +23,14 @@ function ns.eventFrame:ADDON_LOADED(AddOn)
 	-- Unregister ADDON_LOADED, reduce cpu lag
 	ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 	
+	-- Before 7.0 the layout was shNewLayout, true for the new layout and
+	-- false for the old one. Both are now Legacy. A saved shNewLayout marks
+	-- a character from before 7.0, so it keeps Legacy even if a later
+	-- default changes. ns.svCheck then removes shNewLayout, which has no
+	-- default.
+	if shSettings and shSettings.options and shSettings.options.shNewLayout ~= nil then
+		shSettings.options.layout = "legacy"
+	end
 	shSettings = ns.svCheck(ns.defaults, shSettings)
 
 -- Initialize Main Frame

@@ -189,25 +189,12 @@ function ns.drawBar(name, iconID, rank, rankModifier, maxRank, numSpells, skillL
 		-- Skill Button 2 X Point
 		btnbx = 0
 	else
-		if shSettings.options.shNewLayout == true then
-			-- Skill Bar X Point
-			barx = 42
-			-- Skill Button 1 X Point
-			btnax = -197
-			-- Skill Button 2 X Point
-			btnbx = 0
-		else
-			-- Skill Bar X Point
-			barx = 6
-			-- Skill Button 1 X Point
-			btnax = -197
-			-- Skill Button 2 X Point
-			btnbx = 0
-		end
-	end
-
-	if shSettings.options.shNewLayout == false then
-		y = y + 17
+		-- Skill Bar X Point
+		barx = 42
+		-- Skill Button 1 X Point
+		btnax = -197
+		-- Skill Button 2 X Point
+		btnbx = 0
 	end
 
 	local bar = bars[name]

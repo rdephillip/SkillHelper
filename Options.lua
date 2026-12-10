@@ -68,7 +68,7 @@ function ns.optionsInit()
 	local shMiscFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
 	shMiscFrame:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -8)
 	shMiscFrame:SetBackdrop(shOptionsBG)
-	shMiscFrame:SetSize(240, 240)
+	shMiscFrame:SetSize(240, 210)
 
 	local miscTitle = createfont("GameFontNormal", nil, nil, nil, "TOP", shMiscFrame, "TOP", 150, 16, 0, -8, "Miscellaneous Options")
 
@@ -113,33 +113,11 @@ function ns.optionsInit()
 
 	shCookOpt:SetScript("OnClick", function(self) ns.toggleBar("shCook", "Cooking") end)
 
-	-- Old addon style
-	local shLayoutOpt = createcheckbox("Use new GUI Layout for Skill Helper.", 18, 18, "TOPLEFT", shCookOpt, "BOTTOMLEFT", 0, 0, "shLayoutOpt")
-	shLayoutOpt:SetScript("OnClick", function() ns.layoutToggle() end)
-
-	-- Layout addition Description
-	local layDesc = createfont("GameFontNormal", "Requires a /reload.")
-	layDesc:SetPoint("TOPLEFT", shLayoutOpt, "BOTTOMLEFT", 35, 0)
-
 	-- Reverse the skill bars, buttons, and link frame
-	local shRevOpt = createcheckbox("Reverse the Skill Helper frame.", 18, 18, "TOPLEFT", layDesc, "BOTTOMLEFT", -35, 0, "shRevOpt")
+	local shRevOpt = createcheckbox("Reverse the Skill Helper frame.", 18, 18, "TOPLEFT", shCookOpt, "BOTTOMLEFT", 0, 0, "shRevOpt")
 	--shRevOpt:Disable()
 
 	shRevOpt:SetScript("OnClick", function() ns.revToggle() end)
-
-	-- Reload button for the layout setting, which needs a reload
-	local reloadBtn = CreateFrame("Button", nil, shMiscFrame, "UIPanelButtonTemplate")
-	reloadBtn:SetSize(54, 18)
-	reloadBtn:SetPoint("TOPLEFT", layDesc, "TOPRIGHT", 10, 4)
-
-	reloadBtn:SetScript("OnClick", function(self)	ReloadUI(); end);
-
-	-- Button text
-	local reloadTxt = reloadBtn:CreateFontString(nil, "ARTWORK");
-	reloadTxt:SetFontObject("GameFontNormal");
-	reloadTxt:SetPoint("CENTER", reloadBtn, "CENTER", 0, 0);
-	reloadBtn.text = reloadTxt
-	reloadBtn.text:SetText("Reload")
 
 	-- Scale Frame
 	local shScaleFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")

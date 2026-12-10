@@ -39,11 +39,8 @@ The window hides itself during pet battles and comes back when the battle ends.
 
 ## Layouts
 
-- **New layout** (default): a title bar with buttons to hide the window, lock it in place, open your professions book, and open the options page.
-- **Old layout:** a compact window with only the bars.
-- **Reverse:** puts the buttons on the left of the bars instead of the right.
-
-Reverse applies right away. Switching layout takes a UI reload; the options page has a Reload button beside the layout setting.
+- **Legacy** (the only layout for now): a title bar with buttons to hide the window, lock it in place, open your professions book, and open the options page. Characters that used the old compact layout before 7.0 now use Legacy.
+- **Reverse:** puts the buttons on the left of the bars instead of the right. It applies right away.
 
 ## Options
 
@@ -51,7 +48,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 
 - **Mouseover:** fades the window when your mouse isn't over it, down to the **Minimum Alpha** slider's value.
 - **Hide** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
-- **Layout** and **Reverse**, as above.
+- **Reverse**, as above.
 - **Scale:** the window's size, from 0.5 to 1.5.
 
 Left-click Skill Helper in the addon list beside the minimap to show or hide the window.
@@ -60,7 +57,6 @@ Left-click Skill Helper in the addon list beside the minimap to show or hide the
 |---|---|
 | `/shelper toggle` | Shows or hides the window |
 | `/shelper lock` | Locks or unlocks the window's position |
-| `/shelper layout` | Switches between the new and old layouts (reload to apply) |
 | `/shelper options` | Opens the options page |
 | `/shelper info` | Prints the version and authors |
 | `/shelper` | Lists these commands |
