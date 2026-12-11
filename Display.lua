@@ -31,15 +31,11 @@ function ns.mainFrame()
 	ns.frame:SetSize(208, 36)
 
 	--Mouse Enabling, Movement constraints, and Movment functions
+	-- The window moves only in Edit Mode (see ns.editModeInit). The mouse
+	-- stays enabled for the mouseover fade.
 	ns.frame:SetMovable(true)
 	ns.frame:SetClampedToScreen(true)
 	ns.frame:EnableMouse(true)
-	ns.frame:RegisterForDrag("LeftButton")
-	ns.frame:SetScript("OnDragStart", ns.frame.StartMoving)
-	ns.frame:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		ns.savePosition()
-	end)
 
 	-- Mouse Over Functionality
 	ns.frame:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
@@ -56,7 +52,7 @@ function ns.mainFrame()
 		ns.frame.title:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 		ns.frame.title:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-		-- Buttons (Options|Profs|Links|Lock|Close)
+		-- Buttons (Options|Profs|Close)
 		-- Close Button
 		local shFrameCloseButton = CreateFrame("Button", nil, ns.frame, "UIPanelCloseButton")
 		shFrameCloseButton:SetFrameStrata("LOW")
@@ -73,33 +69,11 @@ function ns.mainFrame()
 		shFrameCloseButton:SetScript("OnLeave", function(self) GameTooltip:Hide();
 												ns.mouseOverLeave(); end)
 
-		-- Lock Button
-		local shFrameLockButton = CreateFrame("CheckButton", nil, ns.frame)
-		ns.lockButton = shFrameLockButton
-		shFrameLockButton:SetFrameStrata("LOW")
-		shFrameLockButton:SetSize(18, 18)
-		shFrameLockButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, -3)
-
-		shFrameLockButton:SetScript("OnClick", function(self) ns.locker(); end)
-		shFrameLockButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
-												GameTooltip:ClearLines();
-												GameTooltip:AddLine("Lock");
-												GameTooltip:AddLine("Click to lock Skill Helper.");
-												GameTooltip:Show();
-												ns.mouseOverEnter(); end)
-		shFrameLockButton:SetScript("OnLeave", function(self) GameTooltip:Hide();
-												ns.mouseOverLeave(); end)
-
-		shFrameLockButton:SetNormalTexture("Interface\\Buttons\\LockButton-Locked-Up")
-		shFrameLockButton:SetPushedTexture("Interface\\Buttons\\LockButton-Unlocked-Down")
-		shFrameLockButton:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-		shFrameLockButton:SetCheckedTexture("Interface\\Buttons\\LockButton-Unlocked-Up")
-
 		-- Prof Open Button
 		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameProfsButton:SetFrameStrata("LOW")
 		shFrameProfsButton:SetSize(18, 19)
-		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -26, 1) -- -42, 1
+		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, 1)
 
 		shFrameProfsButton:SetScript("OnClick", function(self) ToggleProfessionsBook(); end)
 		shFrameProfsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -119,7 +93,7 @@ function ns.mainFrame()
 		local shFrameOptionsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameOptionsButton:SetFrameStrata("LOW")
 		shFrameOptionsButton:SetSize(12, 12)
-		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -42, -6) -- -59, -6
+		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -30, -6)
 
 		shFrameOptionsButton:SetScript("OnClick", function(self) ns.option(); end)
 		shFrameOptionsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -148,14 +122,6 @@ end
 function ns.initialize()
 	ns.frame:SetScale(shSettings.options.shscale)
 
-	if shSettings.options.shLock == true then
-		ns.frame:EnableMouse(true)
-		ns.lockButton:SetChecked(true)
-	else
-		ns.frame:EnableMouse(false)
-		ns.lockButton:SetChecked(false)
-	end
-			
 	if shSettings.options.shHidden == false then
 		ns.frame:Show()
 	else
@@ -222,8 +188,8 @@ end
 
 -- Edit Mode
 -- While the player has Blizzard's Edit Mode open, the window gets the
--- same highlight as Blizzard's frames and can be dragged, locked or
--- not. It is our own overlay, not Blizzard's selection template: that
+-- same highlight as Blizzard's frames and can be dragged; it can't be
+-- moved anywhere else. It is our own overlay, not Blizzard's selection template: that
 -- template's OnMouseDown selects its parent in EditModeManagerFrame,
 -- which would put our frame into Edit Mode's own state.
 

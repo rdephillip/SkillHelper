@@ -28,7 +28,6 @@ ns.defaults = {
 	["options"] = {
 		["shscale"] = 1,
 		["shalpha"] = 0,
-		["shLock"] = true,
 		["shMouseOver"] = false,
 		["shHidden"] = false,
 		["shPrim1"] = true,
@@ -89,8 +88,6 @@ end
 function SlashCmdList.SKILLHELPER(msg, Editbox)
 	if msg == "toggle" then
 		ns.toggle()
-	elseif msg == "lock" then
-		ns.locker()
 	elseif msg == "options" then
 		ns.option()
 	elseif msg == "info" then
@@ -102,7 +99,6 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 	else
 		ns.print("Type /shelper followed by:")
 		print("  |cffffd100toggle|r: show or hide the window")
-		print("  |cffffd100lock|r: lock or unlock the window's position")
 		print("  |cffffd100options|r: open the options page")
 		print("  |cffffd100info|r: show the version and authors")
 	end
@@ -146,21 +142,6 @@ function ns.revToggle()
 		shSettings.options.shRev = true
 		ns.print("Bars aligned right.")
 		ns.updateData();
-	end
-end
-
-function ns.locker()
-	-- Remember shLock is backwards. true for unlocked and false for locked
-	if shSettings.options.shLock == true then
-		shSettings.options.shLock = false
-		ns.lockButton:SetChecked(false)
-		ns.frame:EnableMouse(false)
-		ns.print("Window |cffff0000locked|r!")
-	elseif shSettings.options.shLock == false then
-		shSettings.options.shLock = true
-		ns.lockButton:SetChecked(true)
-		ns.frame:EnableMouse(true)
-		ns.print("Window |cff00ff00unlocked|r!")
 	end
 end
 
