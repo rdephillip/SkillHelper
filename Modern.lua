@@ -22,6 +22,11 @@ local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
 -- the circle at its top and left edges; this keeps only the art.
 local ICON_CROP = 0.07
 
+-- The alpha Modern fades to, in place of the Minimum alpha setting. The
+-- track and fill are full discs under the icon, and each part fades on
+-- its own, so below this they show through the icon.
+local FADE_ALPHA = 0.8
+
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
 local FILL_COLOR  = { 0, 0.7, 0, 1 }
@@ -154,4 +159,4 @@ local function hide()
 	end
 end
 
-ns.layouts.modern = { show = show, hide = hide, draw = draw }
+ns.layouts.modern = { show = show, hide = hide, draw = draw, fadeAlpha = FADE_ALPHA }

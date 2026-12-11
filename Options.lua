@@ -64,7 +64,11 @@ function ns.optionsInit()
 
 	-- Legacy is the default, so players see no change until they pick
 	-- Modern.
-	local layoutSetting = addSetting("layout", Settings.VarType.String, "Layout", ns.updateData)
+	-- A change of layout can change the faded alpha too.
+	local layoutSetting = addSetting("layout", Settings.VarType.String, "Layout", function()
+		ns.updateData()
+		ns.applyAlpha()
+	end)
 	local function layoutOptions()
 		local container = Settings.CreateControlTextContainer()
 		container:Add("legacy", "Legacy", "Skill bars in a window with a title bar and buttons.")
@@ -92,9 +96,12 @@ function ns.optionsInit()
 	Settings.CreateCheckbox(category, mouseOver,
 		"Fade the window while your mouse isn't over it, down to the minimum alpha.")
 
+	-- Modern fades to its own alpha, so the slider shows only for Legacy.
+	-- The page rechecks this whenever a setting changes.
 	local alpha = addSetting("shalpha", Settings.VarType.Number, "Minimum alpha", ns.applyAlpha)
-	Settings.CreateSlider(category, alpha, sliderOptions(0, 1, 0.05),
-		"How visible the faded window is, from 0 (hidden) to 1 (no fade).")
+	local alphaSlider = Settings.CreateSlider(category, alpha, sliderOptions(0, 1, 0.05),
+		"Legacy layout only. How visible the faded window is, from 0 (hidden) to 1 (no fade).")
+	alphaSlider:AddShownPredicate(function() return options.layout ~= "modern" end)
 
 	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
 	Settings.CreateCheckbox(category, reverse,

@@ -145,6 +145,13 @@ fader:SetScript("OnUpdate", function(self, elapsed)
 	end
 end)
 
+-- The alpha the window fades to: the layout's own, if it fixes one, or
+-- the Minimum alpha setting.
+local function fadedAlpha()
+	local layout = ns.layouts[shSettings.options.layout]
+	return layout and layout.fadeAlpha or shSettings.options.shalpha
+end
+
 local function fadeTo(alpha, duration)
 	fader.from, fader.to = ns.frame:GetAlpha(), alpha
 	fader.time, fader.duration = 0, duration
@@ -157,7 +164,7 @@ end
 function ns.applyAlpha()
 	fader:Hide()
 	if shSettings.options.shMouseOver then
-		ns.frame:SetAlpha(shSettings.options.shalpha)
+		ns.frame:SetAlpha(fadedAlpha())
 	else
 		ns.frame:SetAlpha(1)
 	end
@@ -180,7 +187,7 @@ end
 -- frame for another, so fade only once the mouse is off the whole window.
 function ns.mouseOverLeave()
 	if shSettings.options.shMouseOver == true and not ns.frame:IsMouseOver() then
-		fadeTo(shSettings.options.shalpha, FADE_OUT)
+		fadeTo(fadedAlpha(), FADE_OUT)
 	end
 end
 
