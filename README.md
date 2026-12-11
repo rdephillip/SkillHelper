@@ -52,7 +52,7 @@ To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is high
 Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon list beside the minimap, or type `/shelper options`.
 
 - **Show the window**, the same as left-clicking Skill Helper in the addon list.
-- **Scale:** the window's size, from 0.5 to 1.5.
+- **Scale:** the window's size, from 50% to 150%.
 - **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades the whole window down to the **Minimum alpha** slider's value. Modern fades the rings to that value and the icons only part of the way, never below half.
 - **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.

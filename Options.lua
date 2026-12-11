@@ -27,11 +27,11 @@ local function addText(layout, text)
 	layout:AddInitializer(Settings.CreateElementInitializer("SkillHelperOptionsTextTemplate", { text = text }))
 end
 
--- Shows a slider's value with two decimals, as 0.75.
+-- Shows a slider's value as a percentage, as 75% for 0.75.
 local function sliderOptions(minValue, maxValue, step)
 	local options = Settings.CreateSliderOptions(minValue, maxValue, step)
 	options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
-		return string.format("%.2f", value)
+		return string.format("%d%%", math.floor(value * 100 + 0.5))
 	end)
 	return options
 end
@@ -98,7 +98,7 @@ function ns.optionsInit()
 
 	local alpha = addSetting("shalpha", Settings.VarType.Number, "Minimum alpha", ns.applyAlpha)
 	Settings.CreateSlider(category, alpha, sliderOptions(0, 1, 0.05),
-		"How visible the faded window is, from 0 (hidden) to 1 (no fade). Modern fades its rings to this and its icons only down to half.")
+		"How visible the faded window is, from 0% (hidden) to 100% (no fade). Modern fades its rings to this and its icons only down to half.")
 
 	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
 	Settings.CreateCheckbox(category, reverse,
