@@ -25,7 +25,8 @@ local ICON_CROP = 0.07
 -- The alphas Modern fades to, in place of the Minimum alpha setting:
 -- the icon, and the track and fill under it. The window itself stays at
 -- full alpha. The track and fill are full discs under the icon, so they
--- fade further, to show through the faded icon as little as possible.
+-- fade further, and a black disc behind the icon, fading with it, hides
+-- them further still.
 local ICON_FADE = 0.5
 local RING_FADE = 0.08
 
@@ -51,8 +52,9 @@ local function makeCircle(frame, layer, sublevel, inset)
 end
 
 -- One profession's ring: a button the size of the ring, holding, from
--- the bottom up, the gray track, the fill, and the profession's icon,
--- smaller by the ring's width so the ring shows around it.
+-- the bottom up, the gray track, the fill, a black disc, and the
+-- profession's icon on it. The disc and icon are smaller by the ring's
+-- width, so the ring shows around them.
 local function makeRing()
 	local ring = CreateFrame("Button", nil, row)
 	ring:SetSize(RING_SIZE, RING_SIZE)
@@ -81,6 +83,8 @@ local function makeRing()
 	top:SetAllPoints()
 	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
 	ring.top = top
+	ring.backing = makeCircle(top, "BACKGROUND", 0, RING_EDGE)
+	ring.backing:SetColorTexture(0, 0, 0, 1)
 	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
 	ring.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
 
