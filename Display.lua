@@ -19,6 +19,11 @@ function ns.savePosition()
 	pos.point, pos.relativePoint, pos.x, pos.y = point, relativePoint, x, y
 end
 
+-- The title bar buttons share one size, which fits above the first bar.
+local titleButtonSize = 16
+-- Where the button starts in the old micro button art, from its top.
+local microTop = 24 / 64
+
 function ns.mainFrame()
 	-- ns.frame Core UI
 	-- The position is kept in shSettings.position, so the client's own
@@ -57,8 +62,8 @@ function ns.mainFrame()
 		-- Prof Open Button
 		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameProfsButton:SetFrameStrata("LOW")
-		shFrameProfsButton:SetSize(18, 19)
-		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -14, 1)
+		shFrameProfsButton:SetSize(titleButtonSize, titleButtonSize)
+		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -4, -2)
 
 		shFrameProfsButton:SetScript("OnClick", function(self) ToggleProfessionsBook(); end)
 		shFrameProfsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
@@ -73,12 +78,17 @@ function ns.mainFrame()
 		shFrameProfsButton:SetNormalTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Up")
 		shFrameProfsButton:SetPushedTexture("Interface\\Buttons\\UI-MicroButton-Spellbook-Down")
 		shFrameProfsButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+		-- The old micro button art is a 32 by 64 texture with empty space
+		-- above the button, so show only the button, as the options icon
+		-- fills its square.
+		shFrameProfsButton:GetNormalTexture():SetTexCoord(0, 1, microTop, 1)
+		shFrameProfsButton:GetPushedTexture():SetTexCoord(0, 1, microTop, 1)
 
 		-- Options Open Button
 		local shFrameOptionsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameOptionsButton:SetFrameStrata("LOW")
-		shFrameOptionsButton:SetSize(12, 12)
-		shFrameOptionsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -30, -6)
+		shFrameOptionsButton:SetSize(titleButtonSize, titleButtonSize)
+		shFrameOptionsButton:SetPoint("RIGHT", shFrameProfsButton, "LEFT", -2, 0)
 
 		shFrameOptionsButton:SetScript("OnClick", function(self) ns.option(); end)
 		shFrameOptionsButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT");
