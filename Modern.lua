@@ -6,8 +6,8 @@ local addonName, ns = ...
 
 -- Ring size and the width of its ring, in pixels at UI scale 1. The gap
 -- is between rings, the padding around the row.
-local RING_SIZE = 32
-local RING_EDGE = 3
+local RING_SIZE = 40
+local RING_EDGE = 4
 local RING_GAP  = 6
 local PADDING   = 2
 
@@ -16,6 +16,11 @@ local PADDING   = 2
 -- iLvLr's Modern style cuts its rings the same way.
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
+
+-- How much of each side of a profession icon to leave out. Blizzard's
+-- icons have a thin dark frame drawn into the image, which showed inside
+-- the circle at its top and left edges; this keeps only the art.
+local ICON_CROP = 0.07
 
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
@@ -69,6 +74,7 @@ local function makeRing()
 	top:SetAllPoints()
 	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
 	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
+	ring.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
 
 	ring:SetScript("OnEnter", function(self)
 		ns.professionTooltip(self, self.info)
