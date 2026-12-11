@@ -45,6 +45,14 @@ ns.defaults = {
 	-- shows. A profession with no entry shows Auto, the highest tier
 	-- learned.
 	["tiers"] = {},
+	-- The window's position: its point, the point of UIParent it is
+	-- anchored to, and the offset between them.
+	["position"] = {
+		["point"] = "CENTER",
+		["relativePoint"] = "CENTER",
+		["x"] = 0,
+		["y"] = 0,
+	},
 }
 
 -- Copy every key of src into dst where dst lacks it or holds another
@@ -158,8 +166,7 @@ end
 
 function ns.reset()
 	shSettings = ns.svCheck(ns.defaults, nil)
-	ns.frame:ClearAllPoints()
-	ns.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+	ns.applyPosition()
 	ns.print("Settings reset. Reload your UI to apply every setting.")
 end
 

@@ -4,12 +4,28 @@
 
 local addonName, ns = ...
 
+-- Places the window at its saved position.
+function ns.applyPosition()
+	local pos = shSettings.position
+	ns.frame:ClearAllPoints()
+	ns.frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.x, pos.y)
+end
+
+-- Saves where the window is now. After a drag the frame has one point,
+-- relative to UIParent.
+function ns.savePosition()
+	local point, _, relativePoint, x, y = ns.frame:GetPoint()
+	local pos = shSettings.position
+	pos.point, pos.relativePoint, pos.x, pos.y = point, relativePoint, x, y
+end
+
 function ns.mainFrame()
 	-- ns.frame Core UI
-	-- Keep this frame's global name. The client saves the position of a
-	-- moved frame by name, which is how the window keeps its place.
-	ns.frame = CreateFrame("Frame", "shFrame", UIParent, "BackdropTemplate")
-	ns.frame:SetPoint("CENTER", UIParent, "CENTER")
+	-- The position is kept in shSettings.position, so the client's own
+	-- layout cache must not move the window too.
+	ns.frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	ns.frame:SetDontSavePosition(true)
+	ns.applyPosition()
 	ns.frame:SetFrameStrata("BACKGROUND")
 	ns.frame:SetBackdrop(ns.frameBG)
 	ns.frame:SetSize(208, 36)
@@ -20,7 +36,10 @@ function ns.mainFrame()
 	ns.frame:EnableMouse(true)
 	ns.frame:RegisterForDrag("LeftButton")
 	ns.frame:SetScript("OnDragStart", ns.frame.StartMoving)
-	ns.frame:SetScript("OnDragStop", ns.frame.StopMovingOrSizing)
+	ns.frame:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		ns.savePosition()
+	end)
 
 	-- Mouse Over Functionality
 	ns.frame:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
