@@ -62,6 +62,18 @@ function ns.optionsInit()
 
 	addHeader(layout, "Window")
 
+	-- Legacy is the default, so players see no change until they pick
+	-- Modern.
+	local layoutSetting = addSetting("layout", Settings.VarType.String, "Layout", ns.updateData)
+	local function layoutOptions()
+		local container = Settings.CreateControlTextContainer()
+		container:Add("legacy", "Legacy", "Skill bars in a window with a title bar and buttons.")
+		container:Add("modern", "Modern", "A row of round profession icons, each in a ring that fills with your skill. No window around them.")
+		return container:GetData()
+	end
+	Settings.CreateDropdown(category, layoutSetting, layoutOptions,
+		"How Skill Helper draws your professions.")
+
 	-- The saved setting is shHidden, true while the window is hidden, so
 	-- the checkbox goes through a proxy that reads it the other way.
 	local shown = Settings.RegisterProxySetting(category, "SkillHelper_shown",
@@ -86,7 +98,7 @@ function ns.optionsInit()
 
 	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
 	Settings.CreateCheckbox(category, reverse,
-		"Put the buttons on the left of the bars instead of the right.")
+		"Legacy layout only. Put the buttons on the left of the bars instead of the right.")
 
 	addHeader(layout, "Bars")
 

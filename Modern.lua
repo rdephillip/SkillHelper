@@ -1,0 +1,151 @@
+-- Title: Skill Helper
+-- Author: JerichoHM, LownIgnitus
+-- Desc: The Modern layout: a row of round profession icons, each in a ring that fills with its skill
+
+local addonName, ns = ...
+
+-- Ring size and the width of its ring, in pixels at UI scale 1. The gap
+-- is between rings, the padding around the row.
+local RING_SIZE = 32
+local RING_EDGE = 3
+local RING_GAP  = 6
+local PADDING   = 2
+
+-- Blizzard's round mask, used with these wrap modes on round icons in the
+-- PvP UI and the reward track (PVPUITemplates.xml, RewardTrackTemplates.xml).
+-- iLvLr's Modern style cuts its rings the same way.
+local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
+
+-- The empty ring, and the fill over it. D6 revisits the colors.
+local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
+local FILL_COLOR  = { 0, 0.7, 0, 1 }
+
+-- The row of rings, in the window. Created on the first draw.
+local row
+-- The rings, by profession name. Kept across updates and reused.
+local rings = {}
+
+-- A texture cut to a circle, inset from its frame's edges.
+local function makeCircle(frame, layer, sublevel, inset)
+	local tex = frame:CreateTexture(nil, layer, nil, sublevel)
+	tex:SetPoint("TOPLEFT", inset, -inset)
+	tex:SetPoint("BOTTOMRIGHT", -inset, inset)
+	local mask = frame:CreateMaskTexture()
+	mask:SetTexture(CIRCLE_MASK, MASK_WRAP, MASK_WRAP)
+	mask:SetAllPoints(tex)
+	tex:AddMaskTexture(mask)
+	return tex
+end
+
+-- One profession's ring: a button the size of the ring, holding, from
+-- the bottom up, the gray track, the fill, and the profession's icon,
+-- smaller by the ring's width so the ring shows around it.
+local function makeRing()
+	local ring = CreateFrame("Button", nil, row)
+	ring:SetSize(RING_SIZE, RING_SIZE)
+	ring:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+	ring.track = makeCircle(ring, "BACKGROUND", 0, 0)
+	ring.track:SetColorTexture(unpack(TRACK_COLOR))
+
+	-- The fill is Blizzard's technique for its progress rings: a Cooldown
+	-- frame, paused at the share to show, as the Delves companion's
+	-- experience ring (Blizzard_DelvesCompanionConfiguration.lua:212-218).
+	-- Reversed, the swipe covers the elapsed share, so it grows clockwise
+	-- from the top. Its swipe texture is the round mask, so it draws a
+	-- slice of a circle; the icon covers the middle.
+	ring.fill = CreateFrame("Cooldown", nil, ring)
+	ring.fill:SetAllPoints()
+	ring.fill:SetReverse(true)
+	ring.fill:SetHideCountdownNumbers(true)
+	ring.fill:SetDrawEdge(false)
+	ring.fill:SetDrawBling(false)
+	ring.fill:SetSwipeTexture(CIRCLE_MASK)
+	ring.fill:SetSwipeColor(unpack(FILL_COLOR))
+
+	-- The icon sits on its own frame above the fill.
+	local top = CreateFrame("Frame", nil, ring)
+	top:SetAllPoints()
+	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
+	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
+
+	ring:SetScript("OnEnter", function(self)
+		ns.professionTooltip(self, self.info)
+		ns.mouseOverEnter()
+	end)
+	ring:SetScript("OnLeave", function(self)
+		GameTooltip:Hide()
+		ns.mouseOverLeave()
+	end)
+	ring:SetScript("OnClick", function(self, button)
+		if button == "RightButton" then
+			GameTooltip:Hide()
+			ns.openTierMenu(self, self.info)
+		else
+			ns.toggleProfession(self.info.skillLine)
+		end
+	end)
+	return ring
+end
+
+-- Sets a ring to its profession: the icon, and the fill at the share of
+-- the tier's max. An untrained tier, with a max of 0, is empty. A full
+-- Cooldown would end and hide its swipe, so a full ring colors the track
+-- instead.
+local function setRing(ring, info)
+	ring.info = info
+	ring.icon:SetTexture(info.icon)
+	local share = 0
+	if info.max > 0 then
+		share = (info.rank + info.modifier) / info.max
+	end
+	if share >= 1 then
+		ring.fill:Clear()
+		ring.track:SetColorTexture(unpack(FILL_COLOR))
+	else
+		ring.track:SetColorTexture(unpack(TRACK_COLOR))
+		CooldownFrame_SetDisplayAsPercentage(ring.fill, share)
+	end
+end
+
+-- Draws a ring per profession, left to right in ns.updateData's order,
+-- hides the rings of the professions not drawn, and sizes the window to
+-- the row. With no ring the window keeps one ring's size, so Edit Mode
+-- can still find it.
+local function draw(entries)
+	local shown = {}
+	for i, info in ipairs(entries) do
+		local ring = rings[info.profName]
+		if not ring then
+			ring = makeRing()
+			rings[info.profName] = ring
+		end
+		setRing(ring, info)
+		ring:ClearAllPoints()
+		ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + (i - 1) * (RING_SIZE + RING_GAP), -PADDING)
+		shown[info.profName] = true
+	end
+	for name, ring in pairs(rings) do
+		ring:SetShown(shown[name] == true)
+	end
+	local count = math.max(#entries, 1)
+	ns.frame:SetSize(2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP, 2 * PADDING + RING_SIZE)
+end
+
+-- Switching to Modern: only the row shows, with no backdrop or title bar.
+local function show()
+	if not row then
+		row = CreateFrame("Frame", nil, ns.frame)
+		row:SetAllPoints()
+	end
+	row:Show()
+end
+
+local function hide()
+	if row then
+		row:Hide()
+	end
+end
+
+ns.layouts.modern = { show = show, hide = hide, draw = draw }

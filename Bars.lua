@@ -7,9 +7,12 @@
 local addonName, ns = ...
 
 -- The layouts, by the layout setting's value. Each file that draws a
--- layout adds a table with draw(entries), which draws the professions
--- ns.updateData read, in order.
+-- layout adds a table with show(), which shows the layout's parts of the
+-- window, hide(), which hides them, and draw(entries), which draws the
+-- professions ns.updateData read, in order.
 ns.layouts = {}
+-- The layout last drawn, so a change of layout hides the old one first.
+local activeLayout
 
 -- Shows a profession's tooltip on owner: the profession, the tier shown
 -- with its level, and a red line when the newest tier isn't trained.
@@ -152,6 +155,19 @@ end
 -- OpenProfessionFrameToRecipe). An untrained tier isn't among the
 -- window's expansions, so an untrained pin opens on Auto's tier. A
 -- profession without tiers opens as the game chooses.
+-- Closes the profession window when it shows this profession, or opens
+-- it on the bar's tier. Asks the game rather than remembering, because
+-- the window also closes with its X button or Escape. ProfessionsFrame
+-- is nil until Blizzard_Professions loads.
+function ns.toggleProfession(skillLine)
+	local base = C_TradeSkillUI.GetBaseProfessionInfo()
+	if ProfessionsFrame and ProfessionsFrame:IsShown() and base and base.professionID == skillLine then
+		C_TradeSkillUI.CloseTradeSkill()
+	else
+		ns.openProfession(skillLine)
+	end
+end
+
 function ns.openProfession(skillLine)
 	local tiers = ns.getTiers(skillLine)
 	local tier = ns.getShownTier(skillLine, tiers)
@@ -250,6 +266,13 @@ function ns.updateData()
 		})
 	end
 	local layout = ns.layouts[shSettings.options.layout] or ns.layouts.legacy
+	if layout ~= activeLayout then
+		if activeLayout then
+			activeLayout.hide()
+		end
+		layout.show()
+		activeLayout = layout
+	end
 	layout.draw(entries)
 end
 

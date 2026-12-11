@@ -39,8 +39,11 @@ The window hides itself during pet battles and comes back when the battle ends.
 
 ## Layouts
 
-- **Legacy** (the only layout for now): a title bar with buttons to open your professions book and the options page. Characters that used the old compact layout before 7.0 now use Legacy.
-- **Reverse:** puts the buttons on the left of the bars instead of the right. It applies right away.
+Pick the layout in the options page. It switches right away.
+
+- **Legacy** (the default): a title bar with buttons to open your professions book and the options page. Characters that used the old compact layout before 7.0 now use Legacy.
+- **Reverse** (Legacy only): puts the buttons on the left of the bars instead of the right. It applies right away.
+- **Modern** (in progress): a row of round profession icons with no window around them. Each icon sits in a ring that fills with your skill in the bar's tier. Click an icon to open or close the profession, right-click it for the tier menu, and hover it for the levels. Open the options from the addon list beside the minimap or with `/shelper options`.
 
 To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is highlighted like Blizzard's frames, and shows even when you have hidden it. Outside Edit Mode the window stays where you put it.
 
@@ -87,6 +90,7 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | `Options.lua`, `Options.xml` | The options page and the addon list entry |
 | `Bars.lua` | Reads the professions shown and hands them to the layout; the tooltip, tier menu and profession opening every layout shares |
 | `Legacy.lua` | The Legacy layout: a skill bar per profession, with its buttons |
+| `Modern.lua` | The Modern layout: a row of round profession icons in progress rings |
 | `Display.lua` | The main window, its layout, mouseover, and pet battle hiding |
 | `Core.lua` | Events and startup |
 

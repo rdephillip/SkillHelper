@@ -114,18 +114,7 @@ local function drawBar(info, y)
 		barBtn1:SetNormalTexture(iconID)
 		barBtn1:SetScript("OnEnter", function(self)	GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:ClearLines();	 GameTooltip:AddLine(name); GameTooltip:Show(); ns.mouseOverEnter(); end)
 		barBtn1:SetScript("OnLeave", function(self) GameTooltip:Hide(); ns.mouseOverLeave(); end)
-		-- Closes the profession window when it shows this profession, or
-		-- opens it. Asks the game rather than remembering, because the
-		-- window also closes with its X button or Escape. ProfessionsFrame
-		-- is nil until Blizzard_Professions loads.
-		barBtn1:SetScript("OnClick", function(self)
-			local base = C_TradeSkillUI.GetBaseProfessionInfo()
-			if ProfessionsFrame and ProfessionsFrame:IsShown() and base and base.professionID == skillLine then
-				C_TradeSkillUI.CloseTradeSkill()
-			else
-				ns.openProfession(skillLine)
-			end
-		end);
+		barBtn1:SetScript("OnClick", function(self) ns.toggleProfession(skillLine) end);
 		bar.btn1 = barBtn1
 
 		-- The second button on the skills action bar if applicable
@@ -216,4 +205,21 @@ local function draw(entries)
 	cleanUp(shown)
 end
 
-ns.layouts.legacy = { draw = draw }
+-- The window's size in Legacy before the first bar sets its height.
+local WIDTH, HEIGHT = 208, 36
+
+-- Switching to Legacy: the window's backdrop, title bar and bars show.
+local function show()
+	ns.frame:SetBackdrop(ns.frameBG)
+	ns.frame:SetSize(WIDTH, HEIGHT)
+	ns.titleBar:Show()
+	ns.barFrame:Show()
+end
+
+local function hide()
+	ns.frame:SetBackdrop(nil)
+	ns.titleBar:Hide()
+	ns.barFrame:Hide()
+end
+
+ns.layouts.legacy = { show = show, hide = hide, draw = draw }

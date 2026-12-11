@@ -46,10 +46,13 @@ function ns.mainFrame()
 	ns.frame:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 	ns.frame:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-	-- Title bar
+	-- Title bar, Legacy only. Its parts sit on one frame, so the layout
+	-- can hide them together.
+	ns.titleBar = CreateFrame("Frame", nil, ns.frame)
+	ns.titleBar:SetAllPoints()
 	do
 		-- Title
-		ns.frame.title = ns.frame:CreateFontString(nil, "BACKGROUND")
+		ns.frame.title = ns.titleBar:CreateFontString(nil, "BACKGROUND")
 		ns.frame.title:SetFont("Fonts\\FRIZQT__.TTF", 12)
 		ns.frame.title:SetSize(125, 16)
 		ns.frame.title:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10, -3)		
@@ -60,7 +63,7 @@ function ns.mainFrame()
 		-- Buttons (Options|Profs). The addon list entry and /shelper toggle
 		-- show and hide the window.
 		-- Prof Open Button
-		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
+		local shFrameProfsButton = CreateFrame("Button", nil, ns.titleBar)
 		shFrameProfsButton:SetFrameStrata("LOW")
 		shFrameProfsButton:SetSize(titleButtonSize, titleButtonSize)
 		shFrameProfsButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -4, -2)
@@ -85,7 +88,7 @@ function ns.mainFrame()
 		shFrameProfsButton:GetPushedTexture():SetTexCoord(0, 1, microTop, 1)
 
 		-- Options Open Button
-		local shFrameOptionsButton = CreateFrame("Button", nil, ns.frame)
+		local shFrameOptionsButton = CreateFrame("Button", nil, ns.titleBar)
 		shFrameOptionsButton:SetFrameStrata("LOW")
 		shFrameOptionsButton:SetSize(titleButtonSize, titleButtonSize)
 		shFrameOptionsButton:SetPoint("RIGHT", shFrameProfsButton, "LEFT", -2, 0)

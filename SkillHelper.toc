@@ -19,5 +19,6 @@ Options.lua
 Options.xml
 Bars.lua
 Legacy.lua
+Modern.lua
 Display.lua
 Core.lua
