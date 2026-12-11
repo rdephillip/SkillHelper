@@ -42,6 +42,8 @@ The window hides itself during pet battles and comes back when the battle ends.
 - **Legacy** (the only layout for now): a title bar with buttons to hide the window, lock it in place, open your professions book, and open the options page. Characters that used the old compact layout before 7.0 now use Legacy.
 - **Reverse:** puts the buttons on the left of the bars instead of the right. It applies right away.
 
+To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is highlighted like Blizzard's frames, and shows even when you have hidden it.
+
 ## Options
 
 Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon list beside the minimap, or type `/shelper options`.

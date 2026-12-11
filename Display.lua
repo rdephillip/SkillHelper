@@ -139,7 +139,9 @@ function ns.mainFrame()
 	ns.barFrame = CreateFrame("Frame", nil, ns.frame)
 	ns.barFrame:SetSize(200, 26)
 	ns.barFrame:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 20, -3)
-	
+
+	ns.editModeInit()
+
 	-- Display Main frame
 	ns.frame:Show()
 end
@@ -216,6 +218,71 @@ function ns.mouseOverLeave()
 	if shSettings.options.shMouseOver == true then
 		ns.frame:SetAlpha(shSettings.options.shalpha);
 	end
+end
+
+-- Edit Mode
+-- While the player has Blizzard's Edit Mode open, the window gets the
+-- same highlight as Blizzard's frames and can be dragged, locked or
+-- not. It is our own overlay, not Blizzard's selection template: that
+-- template's OnMouseDown selects its parent in EditModeManagerFrame,
+-- which would put our frame into Edit Mode's own state.
+
+-- Blizzard's selection border, copied from EditModeSystemSelectionLayout,
+-- which is local to EditModeSystemTemplates.lua.
+local editModeLayout = {
+	["TopRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = 8 },
+	["TopLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = 8 },
+	["BottomLeftCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = -8, y = -8 },
+	["BottomRightCorner"] = { atlas = "%s-NineSlice-Corner", mirrorLayout = true, x = 8, y = -8 },
+	["TopEdge"] = { atlas = "_%s-NineSlice-EdgeTop" },
+	["BottomEdge"] = { atlas = "_%s-NineSlice-EdgeBottom" },
+	["LeftEdge"] = { atlas = "!%s-NineSlice-EdgeLeft" },
+	["RightEdge"] = { atlas = "!%s-NineSlice-EdgeRight" },
+	["Center"] = { atlas = "%s-NineSlice-Center", x = -8, y = 8, x1 = 8, y1 = -8 },
+}
+
+function ns.editModeInit()
+	local overlay = CreateFrame("Frame", nil, ns.frame, "NineSliceCodeTemplate")
+	overlay:SetAllPoints(ns.frame)
+	overlay:SetFrameStrata("MEDIUM")
+	overlay:SetFrameLevel(1000)
+	-- Stay fully visible when mouseover fades the window.
+	overlay:SetIgnoreParentAlpha(true)
+	NineSliceUtil.ApplyLayout(overlay, editModeLayout, "editmode-actionbar-highlight")
+	overlay:Hide()
+
+	local label = overlay:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	label:SetPoint("CENTER")
+	label:SetText(C_AddOns.GetAddOnMetadata(addonName, "Title"))
+
+	overlay:EnableMouse(true)
+	overlay:RegisterForDrag("LeftButton")
+	-- The window holds secure buttons, so it can't move in combat.
+	overlay:SetScript("OnDragStart", function()
+		if not InCombatLockdown() then
+			ns.frame:StartMoving()
+		end
+	end)
+	overlay:SetScript("OnDragStop", function()
+		ns.frame:StopMovingOrSizing()
+		ns.savePosition()
+	end)
+
+	EventRegistry:RegisterCallback("EditMode.Enter", function()
+		-- A hidden window shows so it can be placed.
+		if not InCombatLockdown() then
+			ns.frame:Show()
+		end
+		overlay:Show()
+	end, ns)
+	EventRegistry:RegisterCallback("EditMode.Exit", function()
+		overlay:Hide()
+		-- Hide a hidden window again. In combat it can't be hidden, so it
+		-- stays shown until the player toggles it.
+		if shSettings.options.shHidden and not InCombatLockdown() then
+			ns.frame:Hide()
+		end
+	end, ns)
 end
 
 -- ns.frame Hide on Pet Battle
