@@ -11,7 +11,7 @@ local addonName, ns = ...
 -- window, hide(), which hides them, and draw(entries), which draws the
 -- professions ns.updateData read, in order.
 ns.layouts = {}
--- The layout last drawn, so a change of layout hides the old one first.
+-- The layout last drawn, so a change of layout hides the others first.
 local activeLayout
 
 -- Shows a profession's tooltip on owner: the profession, the tier shown
@@ -266,9 +266,14 @@ function ns.updateData()
 		})
 	end
 	local layout = ns.layouts[shSettings.options.layout] or ns.layouts.legacy
+	-- On a change of layout, hide the others first. The first draw hides
+	-- every other layout, since the window is built with Legacy's
+	-- backdrop and title bar.
 	if layout ~= activeLayout then
-		if activeLayout then
-			activeLayout.hide()
+		for _, other in pairs(ns.layouts) do
+			if other ~= layout then
+				other.hide()
+			end
 		end
 		layout.show()
 		activeLayout = layout
