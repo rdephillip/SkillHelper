@@ -216,10 +216,18 @@ local function show()
 	ns.barFrame:Show()
 end
 
+-- The whole window fades, down to the Minimum alpha setting.
+local function setFade(amount)
+	ns.frame:SetAlpha(1 - (1 - shSettings.options.shalpha) * amount)
+end
+
+-- Switching away: the window goes back to full alpha, since other
+-- layouts fade their own parts and not the window.
 local function hide()
+	ns.frame:SetAlpha(1)
 	ns.frame:SetBackdrop(nil)
 	ns.titleBar:Hide()
 	ns.barFrame:Hide()
 end
 
-ns.layouts.legacy = { show = show, hide = hide, draw = draw }
+ns.layouts.legacy = { show = show, hide = hide, draw = draw, setFade = setFade }

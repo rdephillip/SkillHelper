@@ -53,7 +53,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 
 - **Show the window**, the same as left-clicking Skill Helper in the addon list.
 - **Scale:** the window's size, from 0.5 to 1.5.
-- **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades down to the **Minimum alpha** slider's value; Modern fades to a fixed 0.8, so the slider shows only for Legacy.
+- **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades the whole window down to the **Minimum alpha** slider's value. Modern fades each icon to half and the ring around it further, so the slider shows only for Legacy.
 - **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
 

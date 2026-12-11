@@ -8,11 +8,14 @@ local addonName, ns = ...
 
 -- The layouts, by the layout setting's value. Each file that draws a
 -- layout adds a table with show(), which shows the layout's parts of the
--- window, hide(), which hides them, and draw(entries), which draws the
--- professions ns.updateData read, in order.
+-- window, hide(), which hides them, draw(entries), which draws the
+-- professions ns.updateData read, in order, and setFade(amount), which
+-- fades its parts by the mouseover fade's amount, from 0 (shown) to 1
+-- (faded).
 ns.layouts = {}
--- The layout last drawn, so a change of layout hides the others first.
-local activeLayout
+-- The layout last drawn, so a change of layout hides the others first,
+-- and the fade knows which layout to fade. nil until the first draw.
+ns.activeLayout = nil
 
 -- Shows a profession's tooltip on owner: the profession, the tier shown
 -- with its level, and a red line when the newest tier isn't trained.
@@ -269,16 +272,18 @@ function ns.updateData()
 	-- On a change of layout, hide the others first. The first draw hides
 	-- every other layout, since the window is built with Legacy's
 	-- backdrop and title bar.
-	if layout ~= activeLayout then
+	if layout ~= ns.activeLayout then
 		for _, other in pairs(ns.layouts) do
 			if other ~= layout then
 				other.hide()
 			end
 		end
 		layout.show()
-		activeLayout = layout
+		ns.activeLayout = layout
 	end
 	layout.draw(entries)
+	-- Draw the new layout at the current fade, new rings included.
+	ns.applyFade()
 end
 
 -- Returns the name and icon of a profession's extra spell, the Spells

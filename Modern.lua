@@ -22,10 +22,12 @@ local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
 -- the circle at its top and left edges; this keeps only the art.
 local ICON_CROP = 0.07
 
--- The alpha Modern fades to, in place of the Minimum alpha setting. The
--- track and fill are full discs under the icon, and each part fades on
--- its own, so below this they show through the icon.
-local FADE_ALPHA = 0.8
+-- The alphas Modern fades to, in place of the Minimum alpha setting:
+-- the icon, and the track and fill under it. The window itself stays at
+-- full alpha. The track and fill are full discs under the icon, so they
+-- fade further, to show through the faded icon as little as possible.
+local ICON_FADE = 0.5
+local RING_FADE = 0.15
 
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
@@ -78,6 +80,7 @@ local function makeRing()
 	local top = CreateFrame("Frame", nil, ring)
 	top:SetAllPoints()
 	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
+	ring.top = top
 	ring.icon = makeCircle(top, "ARTWORK", 0, RING_EDGE)
 	ring.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
 
@@ -159,4 +162,16 @@ local function hide()
 	end
 end
 
-ns.layouts.modern = { show = show, hide = hide, draw = draw, fadeAlpha = FADE_ALPHA }
+-- Fades each ring's icon and, further, its track and fill. Bars.lua
+-- calls this after each draw, so new rings take the current fade.
+local function setFade(amount)
+	local iconAlpha = 1 - (1 - ICON_FADE) * amount
+	local ringAlpha = 1 - (1 - RING_FADE) * amount
+	for _, ring in pairs(rings) do
+		ring.top:SetAlpha(iconAlpha)
+		ring.track:SetAlpha(ringAlpha)
+		ring.fill:SetAlpha(ringAlpha)
+	end
+end
+
+ns.layouts.modern = { show = show, hide = hide, draw = draw, setFade = setFade }

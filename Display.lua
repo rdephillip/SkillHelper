@@ -130,7 +130,24 @@ end
 -- to fade away.
 local FADE_IN, FADE_OUT = 0.15, 0.4
 
--- Eases the window's alpha to a target over a duration, one step each
+-- How far the window has faded, from 0 (shown) to 1 (faded). Each
+-- layout turns it into alphas for its own parts, with setFade.
+local fadeAmount = 0
+
+-- Fades the layout drawn to the current amount. Before the first draw
+-- there is none; the first draw calls this again.
+function ns.applyFade()
+	if ns.activeLayout then
+		ns.activeLayout.setFade(fadeAmount)
+	end
+end
+
+local function setFade(amount)
+	fadeAmount = amount
+	ns.applyFade()
+end
+
+-- Eases the fade amount to a target over a duration, one step each
 -- frame. Its own frame, not Blizzard's UIFrameFade, which also shows the
 -- frame it fades (FrameUtil.lua:337), and the window can't be shown in
 -- combat; alpha can change at any time.
@@ -139,35 +156,24 @@ fader:Hide()
 fader:SetScript("OnUpdate", function(self, elapsed)
 	self.time = self.time + elapsed
 	local t = math.min(self.time / self.duration, 1)
-	ns.frame:SetAlpha(self.from + (self.to - self.from) * t)
+	setFade(self.from + (self.to - self.from) * t)
 	if t >= 1 then
 		self:Hide()
 	end
 end)
 
--- The alpha the window fades to: the layout's own, if it fixes one, or
--- the Minimum alpha setting.
-local function fadedAlpha()
-	local layout = ns.layouts[shSettings.options.layout]
-	return layout and layout.fadeAlpha or shSettings.options.shalpha
-end
-
-local function fadeTo(alpha, duration)
-	fader.from, fader.to = ns.frame:GetAlpha(), alpha
+local function fadeTo(amount, duration)
+	fader.from, fader.to = fadeAmount, amount
 	fader.time, fader.duration = 0, duration
 	fader:Show()
 end
 
--- Fades the window to the minimum alpha while mouseover is on, or shows
--- it fully. The mouse is away whenever this runs from the options page.
--- A change of setting applies at once and stops any fade.
+-- Fades the window while mouseover is on, or shows it fully. The mouse
+-- is away whenever this runs from the options page. A change of setting
+-- applies at once and stops any fade.
 function ns.applyAlpha()
 	fader:Hide()
-	if shSettings.options.shMouseOver then
-		ns.frame:SetAlpha(fadedAlpha())
-	else
-		ns.frame:SetAlpha(1)
-	end
+	setFade(shSettings.options.shMouseOver and 1 or 0)
 end
 
 function ns.initialize()
@@ -179,7 +185,7 @@ end
 
 function ns.mouseOverEnter()
 	if shSettings.options.shMouseOver == true then
-		fadeTo(1, FADE_IN)
+		fadeTo(0, FADE_IN)
 	end
 end
 
@@ -187,7 +193,7 @@ end
 -- frame for another, so fade only once the mouse is off the whole window.
 function ns.mouseOverLeave()
 	if shSettings.options.shMouseOver == true and not ns.frame:IsMouseOver() then
-		fadeTo(fadedAlpha(), FADE_OUT)
+		fadeTo(1, FADE_OUT)
 	end
 end
 
