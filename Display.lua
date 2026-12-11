@@ -52,23 +52,8 @@ function ns.mainFrame()
 		ns.frame.title:SetScript("OnEnter", function(self) ns.mouseOverEnter(); end)
 		ns.frame.title:SetScript("OnLeave", function(self) ns.mouseOverLeave(); end)
 
-		-- Buttons (Options|Profs|Close)
-		-- Close Button
-		local shFrameCloseButton = CreateFrame("Button", nil, ns.frame, "UIPanelCloseButton")
-		shFrameCloseButton:SetFrameStrata("LOW")
-		shFrameCloseButton:SetSize(18, 18)
-		shFrameCloseButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -2, -2)
-
-		shFrameCloseButton:SetScript("OnClick", function(self) ns.toggle(); end)
-		shFrameCloseButton:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT"); 
-												GameTooltip:ClearLines(); 
-												GameTooltip:AddLine("Close");
-												GameTooltip:AddLine("Click to Hide Skill Helper.");
-												GameTooltip:Show();
-												ns.mouseOverEnter(); end)
-		shFrameCloseButton:SetScript("OnLeave", function(self) GameTooltip:Hide();
-												ns.mouseOverLeave(); end)
-
+		-- Buttons (Options|Profs). The addon list entry and /shelper toggle
+		-- show and hide the window.
 		-- Prof Open Button
 		local shFrameProfsButton = CreateFrame("Button", nil, ns.frame)
 		shFrameProfsButton:SetFrameStrata("LOW")

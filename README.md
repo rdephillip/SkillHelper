@@ -39,7 +39,7 @@ The window hides itself during pet battles and comes back when the battle ends.
 
 ## Layouts
 
-- **Legacy** (the only layout for now): a title bar with buttons to hide the window, open your professions book, and open the options page. Characters that used the old compact layout before 7.0 now use Legacy.
+- **Legacy** (the only layout for now): a title bar with buttons to open your professions book and the options page. Characters that used the old compact layout before 7.0 now use Legacy.
 - **Reverse:** puts the buttons on the left of the bars instead of the right. It applies right away.
 
 To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is highlighted like Blizzard's frames, and shows even when you have hidden it. Outside Edit Mode the window stays where you put it.
