@@ -85,7 +85,8 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows |
 | `Settings.lua` | Saved settings defaults, slash commands and the toggles behind them |
 | `Options.lua`, `Options.xml` | The options page and the addon list entry |
-| `Bars.lua` | Draws and updates the profession bars and their buttons |
+| `Bars.lua` | Reads the professions shown and hands them to the layout; the tooltip, tier menu and profession opening every layout shares |
+| `Legacy.lua` | The Legacy layout: a skill bar per profession, with its buttons |
 | `Display.lua` | The main window, its layout, mouseover, and pet battle hiding |
 | `Core.lua` | Events and startup |
 
