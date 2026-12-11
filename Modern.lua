@@ -27,7 +27,7 @@ local ICON_CROP = 0.07
 -- full alpha. The track and fill are full discs under the icon, so they
 -- fade further, to show through the faded icon as little as possible.
 local ICON_FADE = 0.5
-local RING_FADE = 0.15
+local RING_FADE = 0.08
 
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
