@@ -126,9 +126,36 @@ function ns.applyScale()
 	ns.frame:SetScale(shSettings.options.shscale)
 end
 
+-- How long the mouseover fade takes, in seconds: quick to show, slower
+-- to fade away.
+local FADE_IN, FADE_OUT = 0.15, 0.4
+
+-- Eases the window's alpha to a target over a duration, one step each
+-- frame. Its own frame, not Blizzard's UIFrameFade, which also shows the
+-- frame it fades (FrameUtil.lua:337), and the window can't be shown in
+-- combat; alpha can change at any time.
+local fader = CreateFrame("Frame")
+fader:Hide()
+fader:SetScript("OnUpdate", function(self, elapsed)
+	self.time = self.time + elapsed
+	local t = math.min(self.time / self.duration, 1)
+	ns.frame:SetAlpha(self.from + (self.to - self.from) * t)
+	if t >= 1 then
+		self:Hide()
+	end
+end)
+
+local function fadeTo(alpha, duration)
+	fader.from, fader.to = ns.frame:GetAlpha(), alpha
+	fader.time, fader.duration = 0, duration
+	fader:Show()
+end
+
 -- Fades the window to the minimum alpha while mouseover is on, or shows
 -- it fully. The mouse is away whenever this runs from the options page.
+-- A change of setting applies at once and stops any fade.
 function ns.applyAlpha()
+	fader:Hide()
 	if shSettings.options.shMouseOver then
 		ns.frame:SetAlpha(shSettings.options.shalpha)
 	else
@@ -145,13 +172,15 @@ end
 
 function ns.mouseOverEnter()
 	if shSettings.options.shMouseOver == true then
-		ns.frame:SetAlpha(1);
+		fadeTo(1, FADE_IN)
 	end
 end
 
+-- Moving from the window onto one of its buttons or rings leaves one
+-- frame for another, so fade only once the mouse is off the whole window.
 function ns.mouseOverLeave()
-	if shSettings.options.shMouseOver == true then
-		ns.frame:SetAlpha(shSettings.options.shalpha);
+	if shSettings.options.shMouseOver == true and not ns.frame:IsMouseOver() then
+		fadeTo(shSettings.options.shalpha, FADE_OUT)
 	end
 end
 
