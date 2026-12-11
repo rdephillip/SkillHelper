@@ -48,10 +48,13 @@ To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is high
 
 Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon list beside the minimap, or type `/shelper options`.
 
-- **Mouseover:** fades the window when your mouse isn't over it, down to the **Minimum Alpha** slider's value.
-- **Hide** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
-- **Reverse**, as above.
+- **Show the window**, the same as left-clicking Skill Helper in the addon list.
 - **Scale:** the window's size, from 0.5 to 1.5.
+- **Fade when the mouse is away:** fades the window when your mouse isn't over it, down to the **Minimum alpha** slider's value.
+- **Reverse**, as above.
+- **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
+
+Every change applies right away. The page's **Defaults** button puts every setting on it back to its default.
 
 Left-click Skill Helper in the addon list beside the minimap to show or hide the window.
 
@@ -81,7 +84,7 @@ The addon is plain Lua, with no libraries. Files load in the order listed in `Sk
 | `Data.lua` | Profession data, second-button spells, Cooking and Fishing tier IDs, and backdrop styles |
 | `Tiers.lua` | Reads each profession's expansion tiers and picks the one a bar shows |
 | `Settings.lua` | Saved settings defaults, slash commands and the toggles behind them |
-| `Options.lua` | The options page and the addon list entry |
+| `Options.lua`, `Options.xml` | The options page and the addon list entry |
 | `Bars.lua` | Draws and updates the profession bars and their buttons |
 | `Display.lua` | The main window, its layout, mouseover, and pet battle hiding |
 | `Core.lua` | Events and startup |

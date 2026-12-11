@@ -104,44 +104,15 @@ function SlashCmdList.SKILLHELPER(msg, Editbox)
 	end
 end
 
+-- Shows or hides the window through its setting on the options page, so
+-- the page's checkbox always matches.
 function ns.toggle()
-	-- true for it is hidden and false for it isn't hidden
-	if shSettings.options.shHidden == false then
-		ns.frame:Hide()
-		ns.print("Window |cffff0000hidden|r!")
-		shSettings.options.shHidden = true
-	elseif shSettings.options.shHidden == true then
-		ns.frame:Show()
-		ns.print("Window |cff00ff00visible|r!")
-		shSettings.options.shHidden = false
-	end
-end
-
--- Shows or hides one profession bar. key is the bar's setting in
--- shSettings.options, true while the bar is shown. Its options checkbox,
--- ns.optionChecks[key .. "Opt"], reads "Hide", so it is checked while
--- the bar is hidden.
-function ns.toggleBar(key, label)
-	local shown = not shSettings.options[key]
-	shSettings.options[key] = shown
+	local shown = not ns.settings.shown:GetValue()
+	ns.settings.shown:SetValue(shown)
 	if shown then
-		ns.print(label .. " bar |cff00ff00visible|r!")
+		ns.print("Window |cff00ff00visible|r!")
 	else
-		ns.print(label .. " bar |cffff0000hidden|r!")
-	end
-	ns.optionChecks[key .. "Opt"]:SetChecked(not shown)
-	ns.updateData()
-end
-
-function ns.revToggle()
-	if shSettings.options.shRev == true then
-		shSettings.options.shRev = false
-		ns.print("Bars aligned left.")
-		ns.updateData();
-	else
-		shSettings.options.shRev = true
-		ns.print("Bars aligned right.")
-		ns.updateData();
+		ns.print("Window |cffff0000hidden|r!")
 	end
 end
 

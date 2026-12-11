@@ -114,58 +114,29 @@ function ns.mainFrame()
 	-- Display Main frame
 	ns.frame:Show()
 end
-function ns.initialize()
-	ns.frame:SetScale(shSettings.options.shscale)
+-- Shows or hides the window as shSettings.options.shHidden says.
+function ns.applyShown()
+	ns.frame:SetShown(not shSettings.options.shHidden)
+end
 
-	if shSettings.options.shHidden == false then
-		ns.frame:Show()
-	else
-		ns.frame:Hide()
-	end			
-	
-	if shSettings.options.shMouseOver == true then
-		ns.optionChecks.shMouseOverOpt:SetChecked(true)
+function ns.applyScale()
+	ns.frame:SetScale(shSettings.options.shscale)
+end
+
+-- Fades the window to the minimum alpha while mouseover is on, or shows
+-- it fully. The mouse is away whenever this runs from the options page.
+function ns.applyAlpha()
+	if shSettings.options.shMouseOver then
 		ns.frame:SetAlpha(shSettings.options.shalpha)
 	else
-		ns.optionChecks.shMouseOverOpt:SetChecked(false)
+		ns.frame:SetAlpha(1)
 	end
+end
 
-	if shSettings.options.shPrim1 == true then
-		ns.optionChecks.shPrim1Opt:SetChecked(false)
-	else
-		ns.optionChecks.shPrim1Opt:SetChecked(true)
-	end
-
-	if shSettings.options.shPrim2 == true then
-		ns.optionChecks.shPrim2Opt:SetChecked(false)
-	else
-		ns.optionChecks.shPrim2Opt:SetChecked(true)
-	end
-
-	if shSettings.options.shArch == true then
-		ns.optionChecks.shArchOpt:SetChecked(false)
-	else
-		ns.optionChecks.shArchOpt:SetChecked(true)
-	end
-
-	if shSettings.options.shFish == true then
-		ns.optionChecks.shFishOpt:SetChecked(false)
-	else
-		ns.optionChecks.shFishOpt:SetChecked(true)
-	end
-
-	if shSettings.options.shCook == true then
-		ns.optionChecks.shCookOpt:SetChecked(false)
-	else
-		ns.optionChecks.shCookOpt:SetChecked(true)
-	end
-
-	if shSettings.options.shRev == false then
-		ns.optionChecks.shRevOpt:SetChecked(false)
-	else
-		ns.optionChecks.shRevOpt:SetChecked(true)
-	end
-
+function ns.initialize()
+	ns.applyScale()
+	ns.applyShown()
+	ns.applyAlpha()
 	ns.updateData()
 end
 

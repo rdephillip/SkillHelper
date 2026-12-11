@@ -1,214 +1,123 @@
 -- Title: Skill Helper
 -- Author: JerichoHM, LownIgnitus
--- Desc: The options panel, and the Addon Compartment entry that opens it
+-- Desc: The options page, and the Addon Compartment entry that opens it
 
 local addonName, ns = ...
 
--- Skill Helper Options
--- The category Settings.RegisterCanvasLayoutCategory returns. Kept so
--- ns.option can open the panel by ID, which Settings.OpenToCategory needs.
+-- The TOC is the only place the title, version and authors are kept.
+local TITLE = C_AddOns.GetAddOnMetadata(addonName, "Title")
+local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
+local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
 
-function ns.optionsInit()
-	local shOptions = CreateFrame("Frame", nil, SettingsPanel.Container);
-	local panelWidth = SettingsPanel.Container:GetWidth() -- ~623
-	local wideWidth = panelWidth - 40
-	shOptions:SetWidth(wideWidth)
-	shOptions:Hide();
-	shOptions.name = "Skill Helper"
-	local shOptionsBG = { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, edgeSize = 16 }
+-- Mixin for SkillHelperOptionsTextTemplate (Options.xml). The Settings
+-- list calls Init with the initializer each time it shows the line. XML
+-- can only name a global mixin, so this is one of Skill Helper's few
+-- globals.
+SkillHelperOptionsTextMixin = {}
 
-	-- Special thanks to Ro for inspiration for the overall structure of this options panel (and the title/version/description code)
-	local function createfont(fontName, r, g, b, anchorPoint, relativeto, relativePoint, cx, cy, xoff, yoff, text)
-		local font = shOptions:CreateFontString(nil, "BACKGROUND", fontName)
-		font:SetJustifyH("LEFT")
-		font:SetJustifyV("TOP")
-		if type(r) == "string" then -- r is text, not position
-			text = r
-		else
-			if r then
-				font:SetTextColor(r, g, b, 1)
-			end
-			font:SetSize(cx, cy)
-			font:SetPoint(anchorPoint, relativeto, relativePoint, xoff, yoff)
-		end
-		font:SetText(text)
-		return font
-	end
+function SkillHelperOptionsTextMixin:Init(initializer)
+	self.Text:SetText(initializer.data.text)
+end
 
-	-- Special thanks to Hugh & Simca for checkbox creation 
-	-- key stores the checkbox in ns.optionChecks, so the toggles in
-	-- other files can update it without a global frame name.
-	ns.optionChecks = {}
-	local function createcheckbox(text, cx, cy, anchorPoint, relativeto, relativePoint, xoff, yoff, key, font)
-		local checkbox = CreateFrame("CheckButton", nil, shOptions, "UICheckButtonTemplate")
-		ns.optionChecks[key] = checkbox
-		checkbox:SetPoint(anchorPoint, relativeto, relativePoint, xoff, yoff)
-		checkbox:SetSize(cx, cy)
-		local checkfont = font or "GameFontNormal"
-		checkbox.text:SetFontObject(checkfont)
-		checkbox.text:SetText(" " .. text)
-		return checkbox
-	end
-	
-	--GameFontNormalHuge GameFontNormalLarge 
-	local title = createfont("SystemFont_OutlineThick_WTF", C_AddOns.GetAddOnMetadata(addonName, "Title"))
-	title:SetPoint("TOPLEFT", 16, -16)
-	local ver = createfont("SystemFont_Huge1", C_AddOns.GetAddOnMetadata(addonName, "Version"))
-	ver:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 4, 0)
-	local date = createfont("GameFontNormalLarge", "Version Date: " .. C_AddOns.GetAddOnMetadata(addonName, "X-Date"))
-	date:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-	local author = createfont("GameFontNormal", "Author: " .. C_AddOns.GetAddOnMetadata(addonName, "Author"))
-	author:SetPoint("TOPLEFT", date, "BOTTOMLEFT", 0, -8)
-	local website = createfont("GameFontNormal", "Website: " .. C_AddOns.GetAddOnMetadata(addonName, "X-Website"))
-	website:SetPoint("TOPLEFT", author, "BOTTOMLEFT", 0, -8)
-	local desc = createfont("GameFontHighlight", C_AddOns.GetAddOnMetadata(addonName, "Notes"))
-	desc:SetPoint("TOPLEFT", website, "BOTTOMLEFT", 0, -8)
+local function addHeader(layout, text)
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(text))
+end
 
-	-- Misc Options Frame
-	local shMiscFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
-	shMiscFrame:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -8)
-	shMiscFrame:SetBackdrop(shOptionsBG)
-	shMiscFrame:SetSize(240, 210)
+local function addText(layout, text)
+	layout:AddInitializer(Settings.CreateElementInitializer("SkillHelperOptionsTextTemplate", { text = text }))
+end
 
-	local miscTitle = createfont("GameFontNormal", nil, nil, nil, "TOP", shMiscFrame, "TOP", 150, 16, 0, -8, "Miscellaneous Options")
-
-	-- Enable Mouseover
-	local shMouseOverOpt = createcheckbox("Enable Mouseover of Skill Helper.", 18, 18, "TOPLEFT", miscTitle, "TOPLEFT", -40, -16, "shMouseOverOpt")
-
-	shMouseOverOpt:SetScript("OnClick", function(self)
-		if shMouseOverOpt:GetChecked() == true then
-			shSettings.options.shMouseOver = true
-			ns.frame:SetAlpha(shSettings.options.shalpha)
-			ns.print("Mouseover |cff00ff00enabled|r!")
-			--ns.frame:SetAlpha(0)
-		else
-			shSettings.options.shMouseOver = false
-			ns.frame:SetAlpha(1)
-			ns.print("Mouseover |cffff0000disabled|r!")
-		end
+-- Shows a slider's value with two decimals, as 0.75.
+local function sliderOptions(minValue, maxValue, step)
+	local options = Settings.CreateSliderOptions(minValue, maxValue, step)
+	options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
+		return string.format("%.2f", value)
 	end)
+	return options
+end
 
-	-- Toggle First Profession bar
-	local shPrim1Opt = createcheckbox("Hide First Primary Profession bar.", 18, 18, "TOPLEFT", shMouseOverOpt, "BOTTOMLEFT", 0, 0, "shPrim1Opt")
+-- Builds the options page on the game's Settings list. Runs on
+-- ADDON_LOADED after ns.svCheck and ns.mainFrame: each setting is bound
+-- to a key in shSettings.options, which exists only once the client has
+-- loaded the saved variables, and applies its changes to the window.
+-- Every change applies at once, and the page's Defaults button resets
+-- every setting on it.
+function ns.optionsInit()
+	local category, layout = Settings.RegisterVerticalLayoutCategory(TITLE)
+	local options = shSettings.options
+	local defaults = ns.defaults.options
 
-	shPrim1Opt:SetScript("OnClick", function(self) ns.toggleBar("shPrim1", "First Primary") end)
-
-	-- Toggle Second Profession bar
-	local shPrim2Opt = createcheckbox("Hide Second Primary Profession bar.", 18, 18, "TOPLEFT", shPrim1Opt, "BOTTOMLEFT", 0, 0, "shPrim2Opt")
-
-	shPrim2Opt:SetScript("OnClick", function(self) ns.toggleBar("shPrim2", "Second Primary") end)
-
-	-- Toggle Archaeology Profession bar
-	local shArchOpt = createcheckbox("Hide Archaeology Profession bar.", 18, 18, "TOPLEFT", shPrim2Opt, "BOTTOMLEFT", 0, 0, "shArchOpt")
-
-	shArchOpt:SetScript("OnClick", function(self) ns.toggleBar("shArch", "Archaeology") end)
-
-	-- Toggle Fishing Profession bar
-	local shFishOpt = createcheckbox("Hide Fishing Profession bar.", 18, 18, "TOPLEFT", shArchOpt, "BOTTOMLEFT", 0, 0, "shFishOpt")
-
-	shFishOpt:SetScript("OnClick", function(self) ns.toggleBar("shFish", "Fishing") end)
-
-	-- Toggle Cooking Profession bar
-	local shCookOpt = createcheckbox("Hide Cooking Profession bar.", 18, 18, "TOPLEFT", shFishOpt, "BOTTOMLEFT", 0, 0, "shCookOpt")
-
-	shCookOpt:SetScript("OnClick", function(self) ns.toggleBar("shCook", "Cooking") end)
-
-	-- Reverse the skill bars, buttons, and link frame
-	local shRevOpt = createcheckbox("Reverse the Skill Helper frame.", 18, 18, "TOPLEFT", shCookOpt, "BOTTOMLEFT", 0, 0, "shRevOpt")
-	--shRevOpt:Disable()
-
-	shRevOpt:SetScript("OnClick", function() ns.revToggle() end)
-
-	-- Scale Frame
-	local shScaleFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
-	shScaleFrame:SetPoint("TOPLEFT", shMiscFrame, "TOPRIGHT", 8, 0)
-	shScaleFrame:SetBackdrop(shOptionsBG)
-	shScaleFrame:SetSize(150, 75)
-
-	-- Skill Helper Scale
-	local shScale = CreateFrame("Slider", nil, shScaleFrame, "OptionsSliderTemplate")
-	shScale:SetSize(120, 16)
-	shScale:SetOrientation('HORIZONTAL')
-	shScale:SetPoint("TOP", shScaleFrame, "TOP", 0, -25)
-
-	shScale.Low:SetText('0.5') -- Sets left side of slider text [default is "Low"]
-	shScale.High:SetText('1.5') -- Sets right side of slider text [default is "High"]
-	shScale.Text:SetText('|cffFFCC00Scale|r') -- Sets the title text [top-center of slider]
-
-	shScale:SetMinMaxValues(0.5, 1.5)
-	shScale:SetValueStep(0.05);
-
-	-- Scale Display Editbox
-	local shScaleDisplay = CreateFrame("Editbox", nil, shScaleFrame, "InputBoxTemplate")
-	shScaleDisplay:SetSize(32, 16)
-	shScaleDisplay:ClearAllPoints()
-	shScaleDisplay:SetPoint("TOP", shScale, "BOTTOM", 0, -10)
-	shScaleDisplay:SetAutoFocus(false)
-	shScaleDisplay:SetEnabled(false)
-	shScaleDisplay:SetText(shSettings.options.shscale)
-
-	shScale:SetScript("OnValueChanged", function(self, value)
-		value = Round(value * 20) / 20
-		ns.frame:SetScale(value)
-		shSettings.options.shscale = value
-		shScaleDisplay:SetText(shSettings.options.shscale)
-	--	print(shSettings.options.shscale)
-	end);
-
-	-- Alpha Frame
-	local shAlphaFrame = CreateFrame("Frame", nil, shOptions, "BackdropTemplate")
-	shAlphaFrame:SetPoint("TOPLEFT", shScaleFrame, "TOPRIGHT", 8, 0)
-	shAlphaFrame:SetBackdrop(shOptionsBG)
-	shAlphaFrame:SetSize(150, 75)
-
-	-- Skill Helper Alpha
-	local shAlpha = CreateFrame("Slider", nil, shAlphaFrame, "OptionsSliderTemplate")
-	shAlpha:SetSize(120, 16)
-	shAlpha:SetOrientation('HORIZONTAL')
-	shAlpha:SetPoint("TOP", shAlphaFrame, "TOP", 0, -25)
-
-	shAlpha.Low:SetText('0') -- Sets left side of slider text [default is "Low"]
-	shAlpha.High:SetText('1') -- Sets right side of slider text [default is "High"]
-	shAlpha.Text:SetText('|cffFFCC00Minimum Alpha|r') -- Sets the title text [top-center of slider]
-
-	shAlpha:SetMinMaxValues(0, 1)
-	shAlpha:SetValueStep(0.05);
-
-	-- Alpha Display Editbox
-	local shAlphaDisplay = CreateFrame("Editbox", nil, shAlphaFrame, "InputBoxTemplate")
-	shAlphaDisplay:SetSize(32, 16)
-	shAlphaDisplay:ClearAllPoints()
-	shAlphaDisplay:SetPoint("TOP", shAlpha, "BOTTOM", 0, -10)
-	shAlphaDisplay:SetAutoFocus(false)
-	shAlphaDisplay:SetEnabled(false)
-	shAlphaDisplay:SetText(shSettings.options.shalpha)
-
-	shAlpha:SetScript("OnValueChanged", function(self, value)
-		value = Round(value * 20) / 20
-		shSettings.options.shalpha = value
-		if shSettings.options.shMouseOver == true then
-			ns.frame:SetAlpha(shSettings.options.shalpha)
-		end
-		shAlphaDisplay:SetText(shSettings.options.shalpha)
-	--	print(shSettings.options.shalpha)
-	end);
-
-	-- The Settings panel calls these on a canvas frame by name:
-	-- OnRefresh each time the panel is shown, OnDefault when defaults are
-	-- applied. The panel shows and hides the frame itself.
-	function shOptions:OnRefresh()
-		shScale:SetValue(shSettings.options.shscale);
-		shAlpha:SetValue(shSettings.options.shalpha);
+	-- A setting that reads and writes shSettings.options[key] directly;
+	-- onChange applies it.
+	local function addSetting(key, varType, name, onChange)
+		local setting = Settings.RegisterAddOnSetting(category, "SkillHelper_" .. key, key,
+			options, varType, name, defaults[key])
+		setting:SetValueChangedCallback(onChange)
+		return setting
 	end
 
-	function shOptions:OnDefault()
-		ns.reset();
+	addHeader(layout, "About")
+	addText(layout, "Version: " .. VERSION)
+	addText(layout, "Authors: " .. AUTHORS)
+
+	addHeader(layout, "Window")
+
+	-- The saved setting is shHidden, true while the window is hidden, so
+	-- the checkbox goes through a proxy that reads it the other way.
+	local shown = Settings.RegisterProxySetting(category, "SkillHelper_shown",
+		Settings.VarType.Boolean, "Show the window", not defaults.shHidden,
+		function() return not options.shHidden end,
+		function(value) options.shHidden = not value end)
+	shown:SetValueChangedCallback(ns.applyShown)
+	Settings.CreateCheckbox(category, shown,
+		"Show or hide the window. Left-click Skill Helper in the addon list beside the minimap does the same.")
+
+	local scale = addSetting("shscale", Settings.VarType.Number, "Scale", ns.applyScale)
+	Settings.CreateSlider(category, scale, sliderOptions(0.5, 1.5, 0.05),
+		"The window's size.")
+
+	local mouseOver = addSetting("shMouseOver", Settings.VarType.Boolean, "Fade when the mouse is away", ns.applyAlpha)
+	Settings.CreateCheckbox(category, mouseOver,
+		"Fade the window while your mouse isn't over it, down to the minimum alpha.")
+
+	local alpha = addSetting("shalpha", Settings.VarType.Number, "Minimum alpha", ns.applyAlpha)
+	Settings.CreateSlider(category, alpha, sliderOptions(0, 1, 0.05),
+		"How visible the faded window is, from 0 (hidden) to 1 (no fade).")
+
+	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
+	Settings.CreateCheckbox(category, reverse,
+		"Put the buttons on the left of the bars instead of the right.")
+
+	addHeader(layout, "Bars")
+
+	local bars = {
+		{ "shPrim1", "Show first primary profession bar" },
+		{ "shPrim2", "Show second primary profession bar" },
+		{ "shArch", "Show Archaeology bar" },
+		{ "shFish", "Show Fishing bar" },
+		{ "shCook", "Show Cooking bar" },
+	}
+	for _, bar in ipairs(bars) do
+		local setting = addSetting(bar[1], Settings.VarType.Boolean, bar[2], ns.updateData)
+		Settings.CreateCheckbox(category, setting)
 	end
 
-	-- add the Options panel to the Blizzard list
-	ns.optionsCategory = Settings.RegisterCanvasLayoutCategory(shOptions, shOptions.name)
-	Settings.RegisterAddOnCategory(ns.optionsCategory)
-	-- End Skill Helper Options
+	addHeader(layout, "Moving the window")
+	addText(layout, "Open Edit Mode (Esc, then Edit Mode) and drag the window.")
+	addText(layout, "It shows in Edit Mode even while hidden.")
+
+	addHeader(layout, "Slash commands")
+	addText(layout, "/shelper toggle  shows or hides the window")
+	addText(layout, "/shelper options  opens this page")
+	addText(layout, "/shelper info  shows the version and authors")
+
+	Settings.RegisterAddOnCategory(category)
+
+	-- Kept for the slash commands and the addon list entry, which open
+	-- this page and change these settings through it so the page always
+	-- matches.
+	ns.optionsCategory = category
+	ns.settings = { shown = shown }
 end
 
 function ns.option()
