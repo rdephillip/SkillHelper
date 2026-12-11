@@ -111,6 +111,20 @@ function ns.optionsInit()
 	addText(layout, "/shelper options  opens this page")
 	addText(layout, "/shelper info  shows the version and authors")
 
+	-- Defaults covers the settings above; this resets what the page
+	-- doesn't show, after asking, since tier choices take time to redo.
+	addHeader(layout, "Reset")
+	local function confirmReset()
+		StaticPopup_ShowCustomGenericConfirmation({
+			text = "Center the window and set every bar's tier back to Auto?",
+			callback = ns.reset,
+			acceptText = ACCEPT,
+			cancelText = CANCEL,
+		})
+	end
+	layout:AddInitializer(CreateSettingsButtonInitializer("Reset position and tiers", "Reset",
+		confirmReset, "Center the window and set every bar's tier back to Auto. Your other settings are kept.", true))
+
 	Settings.RegisterAddOnCategory(category)
 
 	-- Kept for the slash commands and the addon list entry, which open

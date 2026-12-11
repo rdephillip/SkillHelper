@@ -54,7 +54,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 - **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
 
-Every change applies right away. The page's **Defaults** button puts every setting on it back to its default.
+Every change applies right away. The page's **Defaults** button puts every setting on it back to its default. **Reset position and tiers**, at the bottom of the page, centers the window and sets every bar back to Auto, after asking.
 
 Left-click Skill Helper in the addon list beside the minimap to show or hide the window.
 

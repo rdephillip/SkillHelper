@@ -13,7 +13,8 @@ function ns.print(msg)
 	print("|cff71C671Skill Helper:|r " .. msg)
 end
 
--- Default saved settings. File scope so ns.reset can rebuild from them.
+-- Default saved settings. File scope so ns.reset and the options page
+-- can read them.
 ns.defaults = {
 	["colors"] = {
 		["full"] = 1,
@@ -116,10 +117,23 @@ function ns.toggle()
 	end
 end
 
+-- Centers the window and sets every bar back to Auto. The options page's
+-- Defaults button covers the other settings. Both tables are changed in
+-- place: the page's settings are bound to shSettings.options, so
+-- shSettings itself must never be replaced. The window holds secure
+-- buttons, so it can't move in combat.
 function ns.reset()
-	shSettings = ns.svCheck(ns.defaults, nil)
+	if InCombatLockdown() then
+		ns.print("Can't reset in combat.")
+		return
+	end
+	for k, v in pairs(ns.defaults.position) do
+		shSettings.position[k] = v
+	end
+	wipe(shSettings.tiers)
 	ns.applyPosition()
-	ns.print("Settings reset. Reload your UI to apply every setting.")
+	ns.updateData()
+	ns.print("Window position and tier choices reset.")
 end
 
 function ns.info()
