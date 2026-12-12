@@ -148,7 +148,7 @@ end
 -- instead.
 local function setRing(ring, info)
 	ring.info = info
-	ring.icon:SetTexture(info.icon)
+	ring.icon:SetTexture(info.ringIcon)
 	local share = 0
 	if info.max > 0 then
 		share = (info.rank + info.modifier) / info.max

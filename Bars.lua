@@ -251,10 +251,16 @@ function ns.updateData()
 		-- profession's own spell, by its name, with its icon; the others
 		-- cast their Spells entry in Data.lua (ns.getButton). Engineering
 		-- and the crafting professions without an extra spell have none.
+		-- The ring shows the profession's icon, except for those four,
+		-- whose ring opens their journal and so shows the journal's icon
+		-- (their Spells entry), as Legacy's first button.
 		local spellName, spellIcon
+		local ringIcon = iconLink
 		if numSpells == 2 then
 			if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
 				spellName, spellIcon = name, iconLink
+				local _, journalIcon = ns.getButton(skillLine, numSpells)
+				ringIcon = journalIcon or iconLink
 			elseif skillLine ~= 202 and skillLine ~= 171 and skillLine ~= 164 and skillLine ~= 165 and skillLine ~= 197 then
 				spellName, spellIcon = ns.getButton(skillLine, numSpells)
 			end
@@ -267,8 +273,9 @@ function ns.updateData()
 		-- nil for a profession without tiers. newTierName is the newest
 		-- tier's name when it isn't trained, which shows the alert, or
 		-- nil. pinned is true when the player pinned the tier. A pinned
-		-- tier may be untrained, with a max of 0. spellName and spellIcon
-		-- are the extra spell's, or nil without one.
+		-- tier may be untrained, with a max of 0. ringIcon is the Modern
+		-- ring's icon. spellName and spellIcon are the extra spell's, or
+		-- nil without one.
 		tinsert(entries, {
 			profName = name,
 			icon = iconLink,
@@ -281,6 +288,7 @@ function ns.updateData()
 			tierName = tierName,
 			newTierName = newTierName,
 			pinned = pinned == true,
+			ringIcon = ringIcon,
 			spellName = spellName,
 			spellIcon = spellIcon,
 		})
