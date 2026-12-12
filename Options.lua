@@ -119,7 +119,7 @@ function ns.optionsInit()
 
 	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
 	Settings.CreateCheckbox(category, reverse,
-		"Legacy layout only. Put the buttons on the left of the bars instead of the right.")
+		"Legacy: put the buttons on the left of the bars instead of the right. Modern: put the spell icons below the row, or left of the column.")
 
 	addHeader(layout, "Bars")
 

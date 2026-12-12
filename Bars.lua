@@ -245,6 +245,20 @@ function ns.updateData()
 		if newest and not newest.trained then
 			newTierName = newest.name
 		end
+		-- The profession's extra spell, cast by a small icon in the Modern
+		-- layout: the spell Legacy's second button casts, by the same
+		-- rules. Herbalism, Mining, Skinning and Fishing cast the
+		-- profession's own spell, by its name, with its icon; the others
+		-- cast their Spells entry in Data.lua (ns.getButton). Engineering
+		-- and the crafting professions without an extra spell have none.
+		local spellName, spellIcon
+		if numSpells == 2 then
+			if skillLine == 356 or skillLine == 186 or skillLine == 393 or skillLine == 182 then
+				spellName, spellIcon = name, iconLink
+			elseif skillLine ~= 202 and skillLine ~= 171 and skillLine ~= 164 and skillLine ~= 165 and skillLine ~= 197 then
+				spellName, spellIcon = ns.getButton(skillLine, numSpells)
+			end
+		end
 		local levelText = "not trained"
 		if maxRank > 0 then
 			levelText = format("%s+%s/%s", rank, rankModifier, maxRank)
@@ -253,7 +267,8 @@ function ns.updateData()
 		-- nil for a profession without tiers. newTierName is the newest
 		-- tier's name when it isn't trained, which shows the alert, or
 		-- nil. pinned is true when the player pinned the tier. A pinned
-		-- tier may be untrained, with a max of 0.
+		-- tier may be untrained, with a max of 0. spellName and spellIcon
+		-- are the extra spell's, or nil without one.
 		tinsert(entries, {
 			profName = name,
 			icon = iconLink,
@@ -266,6 +281,8 @@ function ns.updateData()
 			tierName = tierName,
 			newTierName = newTierName,
 			pinned = pinned == true,
+			spellName = spellName,
+			spellIcon = spellIcon,
 		})
 	end
 	local layout = ns.layouts[shSettings.options.layout] or ns.layouts.legacy

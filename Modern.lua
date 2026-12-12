@@ -11,6 +11,10 @@ local RING_EDGE = 4
 local RING_GAP  = 6
 local PADDING   = 2
 
+-- The extra spell's icon, beside its ring, and the gap between them.
+local SPELL_SIZE = 25
+local SPELL_GAP  = 3
+
 -- Blizzard's round mask, used with these wrap modes on round icons in the
 -- PvP UI and the reward track (PVPUITemplates.xml, RewardTrackTemplates.xml).
 -- iLvLr's Modern style cuts its rings the same way.
@@ -29,6 +33,10 @@ local ICON_CROP = 0.07
 -- track and fill are full discs under the icon, so they fade further,
 -- and the black disc, fading with the icon, hides them further still.
 local ICON_FLOOR = 0.5
+
+-- Blizzard's mouseover highlight, as on Legacy's buttons, cut round
+-- for the spell icons.
+local HIGHLIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 
 -- The empty ring, and the fill over it. D6 revisits the colors.
 local TRACK_COLOR = { 0.3, 0.3, 0.3, 1 }
@@ -104,6 +112,33 @@ local function makeRing()
 			ns.toggleProfession(self.info.skillLine)
 		end
 	end)
+
+	-- The extra spell's icon, a secure action button that casts the spell
+	-- on a left-click, as Legacy's second button. Secure buttons can't be
+	-- created, moved or shown in combat; ns.updateData, which draws, waits
+	-- for combat to end. It sits on the row, anchored to its ring.
+	local spell = CreateFrame("Button", nil, row, "SecureActionButtonTemplate")
+	spell:SetSize(SPELL_SIZE, SPELL_SIZE)
+	spell:RegisterForClicks("AnyUp", "AnyDown")
+	spell:SetAttribute("type1", "spell")
+	spell.icon = makeCircle(spell, "ARTWORK", 0, 0)
+	spell.icon:SetTexCoord(ICON_CROP, 1 - ICON_CROP, ICON_CROP, 1 - ICON_CROP)
+	-- The HIGHLIGHT layer shows only while the mouse is over the button.
+	local highlight = makeCircle(spell, "HIGHLIGHT", 0, 0)
+	highlight:SetTexture(HIGHLIGHT)
+	highlight:SetBlendMode("ADD")
+	spell:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:ClearLines()
+		GameTooltip:AddLine(self.spellName)
+		GameTooltip:Show()
+		ns.mouseOverEnter()
+	end)
+	spell:SetScript("OnLeave", function(self)
+		GameTooltip:Hide()
+		ns.mouseOverLeave()
+	end)
+	ring.spell = spell
 	return ring
 end
 
@@ -127,12 +162,51 @@ local function setRing(ring, info)
 	end
 end
 
+-- Places a ring's spell icon beside it: above a row's ring, right of a
+-- column's, or, reversed, below or left. Shown only for a profession
+-- with an extra spell.
+local function placeSpell(ring, info, vertical, reverse)
+	local spell = ring.spell
+	spell:ClearAllPoints()
+	if vertical and reverse then
+		spell:SetPoint("RIGHT", ring, "LEFT", -SPELL_GAP, 0)
+	elseif vertical then
+		spell:SetPoint("LEFT", ring, "RIGHT", SPELL_GAP, 0)
+	elseif reverse then
+		spell:SetPoint("TOP", ring, "BOTTOM", 0, -SPELL_GAP)
+	else
+		spell:SetPoint("BOTTOM", ring, "TOP", 0, SPELL_GAP)
+	end
+	spell.spellName = info.spellName
+	spell:SetAttribute("spell", info.spellName)
+	spell.icon:SetTexture(info.spellIcon)
+	spell:SetShown(info.spellName ~= nil)
+end
+
 -- Draws a ring per profession in ns.updateData's order, left to right in
--- a row or top to bottom in a column, hides the rings of the professions
--- not drawn, and sizes the window to fit. With no ring the window keeps
--- one ring's size, so Edit Mode can still find it.
+-- a row or top to bottom in a column, with the spell icons beside them,
+-- hides the rings of the professions not drawn, and sizes the window to
+-- fit. The spell icons' strip takes room only when a profession drawn
+-- has one. With no ring the window keeps one ring's size, so Edit Mode
+-- can still find it.
 local function draw(entries)
 	local vertical = shSettings.options.orientation == "vertical"
+	local reverse = shSettings.options.shRev
+	local strip = 0
+	for _, info in ipairs(entries) do
+		if info.spellName then
+			strip = SPELL_SIZE + SPELL_GAP
+			break
+		end
+	end
+	-- The strip is above a row and left of a reversed column, so the
+	-- rings move over to make room. Below or right, they stay.
+	local shiftX, shiftY = 0, 0
+	if vertical and reverse then
+		shiftX = strip
+	elseif not vertical and not reverse then
+		shiftY = strip
+	end
 	local shown = {}
 	for i, info in ipairs(entries) do
 		local ring = rings[info.profName]
@@ -144,18 +218,22 @@ local function draw(entries)
 		local offset = (i - 1) * (RING_SIZE + RING_GAP)
 		ring:ClearAllPoints()
 		if vertical then
-			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING, -PADDING - offset)
+			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + shiftX, -PADDING - shiftY - offset)
 		else
-			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + offset, -PADDING)
+			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + shiftX + offset, -PADDING - shiftY)
 		end
+		placeSpell(ring, info, vertical, reverse)
 		shown[info.profName] = true
 	end
 	for name, ring in pairs(rings) do
 		ring:SetShown(shown[name] == true)
+		if not shown[name] then
+			ring.spell:Hide()
+		end
 	end
 	local count = math.max(#entries, 1)
 	local long = 2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP
-	local short = 2 * PADDING + RING_SIZE
+	local short = 2 * PADDING + RING_SIZE + strip
 	if vertical then
 		ns.frame:SetSize(short, long)
 	else
@@ -178,7 +256,9 @@ local function hide()
 	end
 end
 
--- Fades each ring's icon and, further, its track and fill. Bars.lua
+-- Fades each ring's icon and its spell icon and, further, its track and
+-- fill. The spell icon's texture fades, not the secure button, which
+-- stays untouched in combat. Bars.lua
 -- calls this after each draw, so new rings take the current fade.
 local function setFade(amount)
 	local minAlpha = shSettings.options.shalpha
@@ -187,6 +267,7 @@ local function setFade(amount)
 	local ringAlpha = 1 - (1 - minAlpha) * amount
 	for _, ring in pairs(rings) do
 		ring.top:SetAlpha(iconAlpha)
+		ring.spell.icon:SetAlpha(iconAlpha)
 		ring.track:SetAlpha(ringAlpha)
 		ring.fill:SetAlpha(ringAlpha)
 	end
