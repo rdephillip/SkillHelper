@@ -37,8 +37,11 @@ ns.defaults = {
 		["shFish"] = true,
 		["shCook"] = true,
 		["shRev"] = false,
-		-- The window's layout. "legacy" is the only one for now.
+		-- The window's layout, "legacy" or "modern".
 		["layout"] = "legacy",
+		-- Modern's direction, "horizontal" (a row) or "vertical" (a
+		-- column). Legacy ignores it.
+		["orientation"] = "horizontal",
 	},
 	-- Pinned tiers, keyed by profession ID (the skillLine of
 	-- GetProfessionInfo), each the skill line ID of the tier its bar

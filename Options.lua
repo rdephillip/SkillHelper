@@ -78,6 +78,23 @@ function ns.optionsInit()
 	Settings.CreateDropdown(category, layoutSetting, layoutOptions,
 		"How Skill Helper draws your professions.")
 
+	-- Shown only while the layout is Modern. The Settings list checks the
+	-- shown predicates again after every setting change, so it appears
+	-- and disappears as the layout changes (Blizzard_SettingsPanel.lua
+	-- OnSettingValueChanged).
+	local orientationSetting = addSetting("orientation", Settings.VarType.String, "Orientation", ns.updateData)
+	local function orientationOptions()
+		local container = Settings.CreateControlTextContainer()
+		container:Add("horizontal", "Horizontal", "The rings in a row, left to right.")
+		container:Add("vertical", "Vertical", "The rings in a column, top to bottom.")
+		return container:GetData()
+	end
+	local orientation = Settings.CreateDropdown(category, orientationSetting, orientationOptions,
+		"Modern layout only. Lay the rings out in a row or a column.")
+	orientation:AddShownPredicate(function()
+		return options.layout == "modern"
+	end)
+
 	-- The saved setting is shHidden, true while the window is hidden, so
 	-- the checkbox goes through a proxy that reads it the other way.
 	local shown = Settings.RegisterProxySetting(category, "SkillHelper_shown",

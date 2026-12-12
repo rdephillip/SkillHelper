@@ -127,11 +127,12 @@ local function setRing(ring, info)
 	end
 end
 
--- Draws a ring per profession, left to right in ns.updateData's order,
--- hides the rings of the professions not drawn, and sizes the window to
--- the row. With no ring the window keeps one ring's size, so Edit Mode
--- can still find it.
+-- Draws a ring per profession in ns.updateData's order, left to right in
+-- a row or top to bottom in a column, hides the rings of the professions
+-- not drawn, and sizes the window to fit. With no ring the window keeps
+-- one ring's size, so Edit Mode can still find it.
 local function draw(entries)
+	local vertical = shSettings.options.orientation == "vertical"
 	local shown = {}
 	for i, info in ipairs(entries) do
 		local ring = rings[info.profName]
@@ -140,15 +141,26 @@ local function draw(entries)
 			rings[info.profName] = ring
 		end
 		setRing(ring, info)
+		local offset = (i - 1) * (RING_SIZE + RING_GAP)
 		ring:ClearAllPoints()
-		ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + (i - 1) * (RING_SIZE + RING_GAP), -PADDING)
+		if vertical then
+			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING, -PADDING - offset)
+		else
+			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + offset, -PADDING)
+		end
 		shown[info.profName] = true
 	end
 	for name, ring in pairs(rings) do
 		ring:SetShown(shown[name] == true)
 	end
 	local count = math.max(#entries, 1)
-	ns.frame:SetSize(2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP, 2 * PADDING + RING_SIZE)
+	local long = 2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP
+	local short = 2 * PADDING + RING_SIZE
+	if vertical then
+		ns.frame:SetSize(short, long)
+	else
+		ns.frame:SetSize(long, short)
+	end
 end
 
 -- Switching to Modern: only the row shows, with no backdrop or title bar.
