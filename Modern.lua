@@ -11,9 +11,21 @@ local RING_EDGE = 4
 local RING_GAP  = 6
 local PADDING   = 2
 
--- The extra spell's icon, beside its ring, and the gap between them.
-local SPELL_SIZE = 25
+-- The extra spell's icon, and the least gap between it and a ring.
+local SPELL_SIZE = 22
 local SPELL_GAP  = 3
+
+-- A spell icon is tucked between its ring and the next: centered on the
+-- gap after its ring (SPELL_ALONG from the ring's center, along the row
+-- or column), and moved in toward the row as far as SPELL_GAP from both
+-- rings allows (SPELL_OUT from the row's center line). SPELL_STRIP is
+-- how far it reaches past the rings' side, SPELL_END past the last ring
+-- of a row or the first of a column.
+local SPELL_ALONG = (RING_SIZE + RING_GAP) / 2
+local SPELL_OUT   = math.ceil(math.sqrt(math.max(0,
+	(RING_SIZE / 2 + SPELL_SIZE / 2 + SPELL_GAP) ^ 2 - SPELL_ALONG ^ 2)))
+local SPELL_STRIP = SPELL_OUT + SPELL_SIZE / 2 - RING_SIZE / 2
+local SPELL_END   = SPELL_ALONG + SPELL_SIZE / 2 - RING_SIZE / 2
 
 -- Blizzard's round mask, used with these wrap modes on round icons in the
 -- PvP UI and the reward track (PVPUITemplates.xml, RewardTrackTemplates.xml).
@@ -162,20 +174,19 @@ local function setRing(ring, info)
 	end
 end
 
--- Places a ring's spell icon beside it: above a row's ring, right of a
--- column's, or, reversed, below or left. Shown only for a profession
--- with an extra spell.
+-- Places a ring's spell icon, tucked beside it: in a row, above and to
+-- the right, toward the next ring; in a column, to the right and up,
+-- toward the ring above. Reversed, it goes below the row or left of the
+-- column, shifted the same way. Shown only for a profession with an
+-- extra spell.
 local function placeSpell(ring, info, vertical, reverse)
 	local spell = ring.spell
+	local out = reverse and -SPELL_OUT or SPELL_OUT
 	spell:ClearAllPoints()
-	if vertical and reverse then
-		spell:SetPoint("RIGHT", ring, "LEFT", -SPELL_GAP, 0)
-	elseif vertical then
-		spell:SetPoint("LEFT", ring, "RIGHT", SPELL_GAP, 0)
-	elseif reverse then
-		spell:SetPoint("TOP", ring, "BOTTOM", 0, -SPELL_GAP)
+	if vertical then
+		spell:SetPoint("CENTER", ring, "CENTER", out, SPELL_ALONG)
 	else
-		spell:SetPoint("BOTTOM", ring, "TOP", 0, SPELL_GAP)
+		spell:SetPoint("CENTER", ring, "CENTER", SPELL_ALONG, out)
 	end
 	spell.spellName = info.spellName
 	spell:SetAttribute("spell", info.spellName)
@@ -187,24 +198,31 @@ end
 -- a row or top to bottom in a column, with the spell icons beside them,
 -- hides the rings of the professions not drawn, and sizes the window to
 -- fit. The spell icons' strip takes room only when a profession drawn
--- has one. With no ring the window keeps one ring's size, so Edit Mode
--- can still find it.
+-- has one, and the end only when its end ring has one: the last of a
+-- row, the first of a column. With no ring the window keeps one ring's
+-- size, so Edit Mode can still find it.
 local function draw(entries)
 	local vertical = shSettings.options.orientation == "vertical"
 	local reverse = shSettings.options.shRev
 	local strip = 0
 	for _, info in ipairs(entries) do
 		if info.spellName then
-			strip = SPELL_SIZE + SPELL_GAP
+			strip = SPELL_STRIP
 			break
 		end
 	end
-	-- The strip is above a row and left of a reversed column, so the
-	-- rings move over to make room. Below or right, they stay.
+	local endRing = vertical and entries[1] or entries[#entries]
+	local hang = (endRing and endRing.spellName) and SPELL_END or 0
+	-- The strip is above a row and left of a reversed column, and a
+	-- column's end is at its top, so the rings move over to make room.
+	-- Below, right, or at a row's right end, they stay.
 	local shiftX, shiftY = 0, 0
-	if vertical and reverse then
-		shiftX = strip
-	elseif not vertical and not reverse then
+	if vertical then
+		shiftY = hang
+		if reverse then
+			shiftX = strip
+		end
+	elseif not reverse then
 		shiftY = strip
 	end
 	local shown = {}
@@ -232,7 +250,7 @@ local function draw(entries)
 		end
 	end
 	local count = math.max(#entries, 1)
-	local long = 2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP
+	local long = 2 * PADDING + count * RING_SIZE + (count - 1) * RING_GAP + hang
 	local short = 2 * PADDING + RING_SIZE + strip
 	if vertical then
 		ns.frame:SetSize(short, long)
