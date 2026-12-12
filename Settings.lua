@@ -42,6 +42,11 @@ ns.defaults = {
 		-- Modern's direction, "horizontal" (a row) or "vertical" (a
 		-- column). Legacy ignores it.
 		["orientation"] = "horizontal",
+		-- Where Modern's spell icons sit: on the first side (above a row,
+		-- right of a column) or the opposite one, shifted toward the next
+		-- ring (after) or the previous one (before). "after", "before",
+		-- "oppositeAfter" or "oppositeBefore". Legacy ignores it.
+		["spellPosition"] = "after",
 	},
 	-- Pinned tiers, keyed by profession ID (the skillLine of
 	-- GetProfessionInfo), each the skill line ID of the tier its bar

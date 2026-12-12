@@ -174,19 +174,20 @@ local function setRing(ring, info)
 	end
 end
 
--- Places a ring's spell icon, tucked beside it: in a row, above and to
--- the right, toward the next ring; in a column, to the right and up,
--- toward the ring above. Reversed, it goes below the row or left of the
--- column, shifted the same way. Shown only for a profession with an
--- extra spell.
-local function placeSpell(ring, info, vertical, reverse)
+-- Places a ring's spell icon, tucked beside it: on the first side,
+-- above a row or right of a column, or the opposite one, and shifted
+-- toward the next ring (after: right in a row, down in a column) or the
+-- previous one (before). Shown only for a profession with an extra
+-- spell.
+local function placeSpell(ring, info, vertical, opposite, before)
 	local spell = ring.spell
-	local out = reverse and -SPELL_OUT or SPELL_OUT
+	local out = opposite and -SPELL_OUT or SPELL_OUT
+	local along = before and -SPELL_ALONG or SPELL_ALONG
 	spell:ClearAllPoints()
 	if vertical then
-		spell:SetPoint("CENTER", ring, "CENTER", out, SPELL_ALONG)
+		spell:SetPoint("CENTER", ring, "CENTER", out, -along)
 	else
-		spell:SetPoint("CENTER", ring, "CENTER", SPELL_ALONG, out)
+		spell:SetPoint("CENTER", ring, "CENTER", along, out)
 	end
 	spell.spellName = info.spellName
 	spell:SetAttribute("spell", info.spellName)
@@ -198,12 +199,14 @@ end
 -- a row or top to bottom in a column, with the spell icons beside them,
 -- hides the rings of the professions not drawn, and sizes the window to
 -- fit. The spell icons' strip takes room only when a profession drawn
--- has one, and the end only when its end ring has one: the last of a
--- row, the first of a column. With no ring the window keeps one ring's
--- size, so Edit Mode can still find it.
+-- has one, and the end only when its end ring has one: the last ring
+-- for after, the first for before. With no ring the window keeps one
+-- ring's size, so Edit Mode can still find it.
 local function draw(entries)
 	local vertical = shSettings.options.orientation == "vertical"
-	local reverse = shSettings.options.shRev
+	local position = shSettings.options.spellPosition
+	local opposite = position == "oppositeAfter" or position == "oppositeBefore"
+	local before = position == "before" or position == "oppositeBefore"
 	local strip = 0
 	for _, info in ipairs(entries) do
 		if info.spellName then
@@ -211,19 +214,19 @@ local function draw(entries)
 			break
 		end
 	end
-	local endRing = vertical and entries[1] or entries[#entries]
+	local endRing = before and entries[1] or entries[#entries]
 	local hang = (endRing and endRing.spellName) and SPELL_END or 0
-	-- The strip is above a row and left of a reversed column, and a
-	-- column's end is at its top, so the rings move over to make room.
-	-- Below, right, or at a row's right end, they stay.
-	local shiftX, shiftY = 0, 0
+	-- Room above or left of the rings moves them over: the strip above a
+	-- row or left of an opposite column, the end before the first ring.
+	-- Room below or right needs no move.
+	local stripFirst = 0
+	if vertical == opposite then
+		stripFirst = strip
+	end
+	local hangFirst = before and hang or 0
+	local shiftX, shiftY = hangFirst, stripFirst
 	if vertical then
-		shiftY = hang
-		if reverse then
-			shiftX = strip
-		end
-	elseif not reverse then
-		shiftY = strip
+		shiftX, shiftY = stripFirst, hangFirst
 	end
 	local shown = {}
 	for i, info in ipairs(entries) do
@@ -240,7 +243,7 @@ local function draw(entries)
 		else
 			ring:SetPoint("TOPLEFT", row, "TOPLEFT", PADDING + shiftX + offset, -PADDING - shiftY)
 		end
-		placeSpell(ring, info, vertical, reverse)
+		placeSpell(ring, info, vertical, opposite, before)
 		shown[info.profName] = true
 	end
 	for name, ring in pairs(rings) do

@@ -95,6 +95,37 @@ function ns.optionsInit()
 		return options.layout == "modern"
 	end)
 
+	-- The labels name the directions for the current orientation. The
+	-- list is built again each time the dropdown opens.
+	local spellSetting = addSetting("spellPosition", Settings.VarType.String, "Spell icons", ns.updateData)
+	local spellLabels = {
+		horizontal = {
+			after = "Above, shifted right",
+			before = "Above, shifted left",
+			oppositeAfter = "Below, shifted right",
+			oppositeBefore = "Below, shifted left",
+		},
+		vertical = {
+			after = "Right, shifted down",
+			before = "Right, shifted up",
+			oppositeAfter = "Left, shifted down",
+			oppositeBefore = "Left, shifted up",
+		},
+	}
+	local function spellOptions()
+		local labels = spellLabels[options.orientation] or spellLabels.horizontal
+		local container = Settings.CreateControlTextContainer()
+		for _, value in ipairs({ "after", "before", "oppositeAfter", "oppositeBefore" }) do
+			container:Add(value, labels[value])
+		end
+		return container:GetData()
+	end
+	local spellPosition = Settings.CreateDropdown(category, spellSetting, spellOptions,
+		"Modern layout only. Where the small spell icons sit beside their rings.")
+	spellPosition:AddShownPredicate(function()
+		return options.layout == "modern"
+	end)
+
 	-- The saved setting is shHidden, true while the window is hidden, so
 	-- the checkbox goes through a proxy that reads it the other way.
 	local shown = Settings.RegisterProxySetting(category, "SkillHelper_shown",
@@ -118,8 +149,11 @@ function ns.optionsInit()
 		"How visible the faded window is, from 0% (hidden) to 100% (no fade). Modern fades its rings to this and its icons only down to half.")
 
 	local reverse = addSetting("shRev", Settings.VarType.Boolean, "Reverse", ns.updateData)
-	Settings.CreateCheckbox(category, reverse,
-		"Legacy: put the buttons on the left of the bars instead of the right. Modern: put the spell icons below the row, or left of the column.")
+	local reverseCheckbox = Settings.CreateCheckbox(category, reverse,
+		"Legacy layout only. Put the buttons on the left of the bars instead of the right.")
+	reverseCheckbox:AddShownPredicate(function()
+		return options.layout ~= "modern"
+	end)
 
 	addHeader(layout, "Bars")
 

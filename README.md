@@ -42,9 +42,10 @@ The window hides itself during pet battles and comes back when the battle ends.
 Pick the layout in the options page. It switches right away.
 
 - **Legacy** (the default): a title bar with buttons to open your professions book and the options page. Characters that used the old compact layout before 7.0 now use Legacy.
-- **Reverse:** in Legacy, puts the buttons on the left of the bars instead of the right; in Modern, puts the spell icons below the row or left of the column. It applies right away.
+- **Reverse** (Legacy only): puts the buttons on the left of the bars instead of the right. It applies right away.
 - **Modern** (in progress): a row of round profession icons with no window around them. Each icon sits in a ring that fills with your skill in the bar's tier. Click an icon to open or close the profession, right-click it for the tier menu, and hover it for the levels. A profession with an extra spell, such as Cooking Fire, Disenchant, Survey or Fishing, has a small icon that casts it, tucked between its ring and the next: above the row, or right of the column. Herbalism, Mining, Skinning and Fishing show their journal on the ring, which opens it, and their gathering or fishing spell on the small icon. Open the options from the addon list beside the minimap or with `/shelper options`.
 - **Orientation** (Modern only): a row of icons (Horizontal, the default) or a column (Vertical). It applies right away.
+- **Spell icons** (Modern only): where the small spell icons sit. A row puts them above or below, shifted right or left; a column puts them right or left, shifted down or up. The default is above and right in a row, right and down in a column.
 
 To move the window, open Edit Mode (Esc, then Edit Mode) and drag it. It is highlighted like Blizzard's frames, and shows even when you have hidden it. Outside Edit Mode the window stays where you put it.
 
@@ -55,7 +56,7 @@ Open **Options > AddOns > Skill Helper**, right-click Skill Helper in the addon 
 - **Show the window**, the same as left-clicking Skill Helper in the addon list.
 - **Scale:** the window's size, from 50% to 150%.
 - **Fade when the mouse is away:** fades the window when your mouse isn't over it. Legacy fades the whole window down to the **Minimum alpha** slider's value. Modern fades the rings to that value and the icons only part of the way, never below half.
-- **Orientation** and **Reverse**, as above.
+- **Orientation**, **Spell icons** and **Reverse**, as above.
 - **Show** each bar: first primary, second primary, Archaeology, Fishing, Cooking.
 
 Every change applies right away. The page's **Defaults** button puts every setting on it back to its default. **Reset position and tiers**, at the bottom of the page, centers the window and sets every bar back to Auto, after asking.
